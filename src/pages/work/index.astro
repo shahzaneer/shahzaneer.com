@@ -1,84 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import CaseCard from '../../components/CaseCard.astro';
-
-const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
-const professional = all.filter((e) => e.data.kind === 'professional');
-const personal = all.filter((e) => e.data.kind === 'personal');
-
-// group professional work by company, keeping the order of first appearance
-const companies: { name: string; items: typeof professional }[] = [];
-for (const e of professional) {
-  const name = e.data.company ?? 'Other';
-  let g = companies.find((c) => c.name === name);
-  if (!g) companies.push((g = { name, items: [] }));
-  g.items.push(e);
-}
-const companyNotes: Record<string, string> = {
-  'Alethia AI': 'AI and blockchain R&D lab · Lead Cloud & AI Infrastructure Engineer · 2026 – now',
-  'i2c Inc.': 'Global digital payments platform · Cloud DevOps Engineer · 2025 – 2026',
-};
-
+/** Case studies now live with each job on /experience. Old links to /work land there. */
 ---
 
-<Base title="Work" node="work" description="Case studies from Shahzaneer Ahmed's work at Alethia AI and i2c: Kubernetes at scale, PCI DSS hardening, disaster recovery, AI and GPU platforms, DevSecOps. Plus side projects.">
-  <PageHead
-    eyebrow="Work"
-    title="Systems I have built and secured"
-    lede="Most of my work happens inside companies, on platforms that move money and run AI. These are the stories I can tell, without client names or internal details."
-  />
-
-  {companies.map((c) => (
-    <section class="wrap company" aria-labelledby={`co-${c.name}`}>
-      <div class="co-head">
-        <h2 id={`co-${c.name}`}>{c.name}</h2>
-        <p class="muted">{companyNotes[c.name]}</p>
-      </div>
-      <ul class="grid grid-3 cards">
-        {c.items.map((e) => <li><CaseCard entry={e} /></li>)}
-      </ul>
-    </section>
-  ))}
-
-  <section class="wrap company" id="projects" aria-labelledby="side">
-    <hr class="tile-rule" />
-    <div class="co-head">
-      <h2 id="side">Side projects</h2>
-      <p class="muted">Things I build on my own time to explore ideas, mostly around AI agents, security and observability.</p>
-    </div>
-    {personal.length > 0 && (
-      <ul class="grid grid-3 cards">
-        {personal.map((e) => <li><CaseCard entry={e} /></li>)}
-      </ul>
-    )}
-    <p class="to-projects"><a class="btn btn-ghost" href="/projects">See all side projects and open source →</a></p>
-  </section>
-</Base>
-
-<style>
-  .company {
-    margin-top: clamp(2rem, 5vw, 3.5rem);
-  }
-  .co-head {
-    margin-bottom: 1.25rem;
-  }
-  .co-head h2 {
-    margin-bottom: 0.2rem;
-  }
-  .co-head p {
-    margin: 0;
-  }
-  .cards {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  hr.tile-rule {
-    margin-bottom: clamp(2rem, 5vw, 3rem);
-  }
-  .to-projects {
-    margin-top: 1.5rem;
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Experience · Shahzaneer Ahmed</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://shahzaneer.com/experience" />
+    <meta http-equiv="refresh" content="0; url=/experience" />
+  </head>
+  <body>
+    <p>Case studies are now on the <a href="/experience">Experience</a> page.</p>
+  </body>
+</html>

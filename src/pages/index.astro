@@ -22,8 +22,7 @@ const phrase: Record<string, string> = {
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const signs = [
-  { href: '/experience', title: 'Experience', text: 'Alethia AI, i2c and everything before, newest first.', c: '#ff3d7f' },
-  { href: '/work', title: 'Case studies', text: 'Clusters, certificates, disaster recovery, GPU platforms.', c: '#22e1ff' },
+  { href: '/experience', title: 'Experience', text: 'Every job and its case studies, newest first.', c: '#ff3d7f' },
   { href: '/projects', title: 'Projects', text: 'AgentGuard, SlackVault and other side projects.', c: '#ffb627' },
   { href: '/certifications', title: 'Certifications', text: 'CKA, AWS Solutions Architect, Terraform. AZ-104 next.', c: '#19c37d' },
   { href: '/education', title: 'Education', text: 'COMSATS, GCU and the Lahore schools before them.', c: '#9fb6ff' },

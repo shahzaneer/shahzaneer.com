@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { fmtMonth } from '../../scripts/dates';
+import { experienceChapters } from '../../scripts/chapters';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work', (e) => !e.data.draft);
@@ -12,14 +13,16 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const chapter = d.company ? (await experienceChapters()).find((c) => c.name === d.company) : undefined;
+const back = chapter ? { href: `/journey/${chapter.slug}`, label: chapter.name } : { href: '/projects', label: 'Projects' };
 const i = all.findIndex((e) => e.id === entry.id);
 const next = all[(i + 1) % all.length];
 ---
 
-<Base title={d.title} description={d.summary}>
+<Base title={d.title} node={chapter ? 'experience' : 'projects'} description={d.summary}>
   <article>
     <header class="wrap head">
-      <p class="eyebrow"><a href="/work">Work</a> · {d.context}</p>
+      <p class="eyebrow"><a href={back.href}>← {back.label}</a> · {d.context}</p>
       <h1>{d.title}</h1>
       <p class="lede">{d.summary}</p>
       {d.metrics.length > 0 && (

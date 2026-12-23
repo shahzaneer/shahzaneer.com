@@ -1,0 +1,106 @@
+---
+/**
+ * The case studies for one company, as a row of small painted cards.
+ * Used on the Experience page and on each company's chapter page.
+ */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  company: string;
+  heading?: boolean;
+}
+const { company, heading = false } = Astro.props;
+
+/** Short card labels. The full title is on the case study itself. */
+const short: Record<string, string> = {
+  'pci-dss-kubernetes-hardening': 'PCI DSS cluster hardening',
+  'tls-automation': 'TLS certificate automation',
+  'kubernetes-disaster-recovery': 'Disaster recovery',
+  'cicd-redesign': 'CI/CD redesign',
+  'openshift-ansible': 'OpenShift & Ansible',
+  'ai-gpu-platform': 'AI & GPU platform',
+  'shift-left-security': 'Shift-left security',
+};
+
+const cases = (await getCollection('work', (e) => !e.data.draft && e.data.company === company)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+{cases.length > 0 && (
+  <div class="cases">
+    {heading ? <h2 class="paint-title">Case studies</h2> : <p class="label">Case studies</p>}
+    <ul>
+      {cases.map((c) => {
+        const m = c.data.metrics[0];
+        return (
+          <li>
+            <a href={`/work/${c.id}`}>
+              {m && <strong>{m.value}</strong>}
+              <span>{short[c.id] ?? c.data.title}</span>
+              <em aria-hidden="true">→</em>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}
+
+<style>
+  .cases {
+    margin-top: 1.1rem;
+  }
+  .label {
+    margin: 0 0 0.5rem;
+    font: 800 0.72rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  }
+  a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg-sunk);
+    border: 2px solid var(--line);
+    box-shadow: 3px 3px 0 var(--acc, var(--accent));
+    transition: transform 0.2s var(--ease), box-shadow 0.2s;
+  }
+  a:hover {
+    transform: translateY(-3px);
+    box-shadow: 4px 6px 0 var(--acc, var(--accent));
+  }
+  :global(html[data-time='night']) a {
+    border: 1.5px solid color-mix(in srgb, var(--acc, var(--accent)) 55%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--acc, var(--accent)) 20%, transparent);
+  }
+  strong {
+    font: 850 1.5rem/1 var(--font-display);
+    color: var(--acc, var(--accent));
+  }
+  span {
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+  em {
+    font-style: normal;
+    margin-top: auto;
+    color: var(--accent);
+    font-weight: 800;
+  }
+</style>

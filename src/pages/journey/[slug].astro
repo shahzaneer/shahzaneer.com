@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Medallion from '../../components/Medallion.astro';
 import ChapterScene from '../../components/ChapterScene.astro';
+import CaseStrip from '../../components/CaseStrip.astro';
 import { allChapters, type Chapter } from '../../scripts/chapters';
 import { fmtRange, monthKey } from '../../scripts/dates';
 
@@ -94,6 +95,12 @@ const description = `${c.name}: ${c.title}, ${fmtRange(c.start, c.end)}. A chapt
             ))}
           </ul>
           <p><a href="/community">All community work →</a></p>
+        </section>
+      )}
+
+      {c.kind === 'experience' && (
+        <section style={`--acc:${c.accent}`}>
+          <CaseStrip company={c.name} heading />
         </section>
       )}
 

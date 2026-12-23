@@ -5,7 +5,7 @@
 export const NODES = [
   { id: 'services', label: 'Services', href: '/services' },
   { id: 'experience', label: 'Experience', href: '/experience' },
-  { id: 'work', label: 'Work', href: '/work' },
+  { id: 'projects', label: 'Projects', href: '/projects' },
   { id: 'certifications', label: 'Certs', href: '/certifications' },
   { id: 'education', label: 'Education', href: '/education' },
   { id: 'community', label: 'Community', href: '/community' },
