@@ -60,24 +60,6 @@ export const certifications = [
 
 export const studying = ['Microsoft Azure Administrator (AZ-104)'];
 
-/** Course certificates. Never present these as vendor certifications. */
-export const courses: { name: string; provider: string; date: string; note?: string }[] = [
-  { name: 'AI Infrastructure: LLM-D, vLLM and GPUs', provider: 'KodeKloud', date: '2026-09' },
-  { name: 'FinOps Practitioner', provider: 'KodeKloud', date: '2026-08' },
-  { name: 'Amazon ECS', provider: 'KodeKloud', date: '2026-08' },
-  { name: 'Claude Code 101 and Claude 101', provider: 'Anthropic', date: '2026-05' },
-  { name: 'EFK Stack: Enterprise-Grade Logging and Monitoring', provider: 'KodeKloud', date: '2025-08' },
-  { name: 'Advanced Bash Scripting', provider: 'KodeKloud', date: '2025-08' },
-  { name: 'AWS AI Practitioner', provider: 'KodeKloud', date: '2025-07' },
-  { name: 'Fundamentals of MLOps', provider: 'KodeKloud', date: '2025-06' },
-  {
-    name: 'Native Android development (Java)',
-    provider: 'Al-Khawarizmi Institute of Computer Science, UET Lahore',
-    date: '2021-02',
-    note: 'Java, the Android SDK, layouts, databases, APIs, debugging and testing, through hands-on projects. Finished with a recommendation letter.',
-  },
-];
-
 export const skills: Record<string, string[]> = {
   Kubernetes: ['Kubernetes (on-prem and EKS)', 'OpenShift', 'Helm', 'Kustomize', 'ArgoCD', 'Docker', 'RBAC', 'Network policies'],
   Cloud: ['AWS', 'GCP', 'Azure', 'On-prem RHEL', 'RunPod', 'Modal', 'Vast.ai'],

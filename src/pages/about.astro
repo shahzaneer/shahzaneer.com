@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { site, guidingLine, interests, aspirations, certifications, courses, studying } from '../data/site';
+import { site, guidingLine, interests, aspirations, certifications, studying } from '../data/site';
 import { fmtMonth } from '../scripts/dates';
 
 const principles = [
@@ -75,7 +75,7 @@ const principles = [
         </li>
       ))}
     </ul>
-    <p class="muted small">Studying for: {studying.join(', ')}. Courses completed: {courses.map((c) => c.name).join('; ')}.</p>
+    <p class="muted small">Studying for: {studying.join(', ')}.</p>
   </section>
 
   <section class="wrap section-tight">

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { site, stats, certifications, courses, skills, studying } from '../data/site';
+import { site, stats, certifications, skills, studying } from '../data/site';
 import { fmtRange, fmtMonth, monthKey } from '../scripts/dates';
 
 const latest = (roles: { end: string }[]) => Math.max(...roles.map((r) => monthKey(r.end)));
@@ -82,8 +82,6 @@ const community = (await getCollection('community')).sort((a, b) => Number(b.dat
         {certifications.map((c) => <li><strong>{c.name}</strong>, {c.issuer} <span class="muted">({fmtMonth(c.date)})</span></li>)}
         {studying.map((s) => <li><strong>{s}</strong> <span class="muted">(in progress)</span></li>)}
       </ul>
-      <h3 class="minor">Courses</h3>
-      <ul class="plain small">{courses.map((c) => <li>{c.name}, {c.provider} <span class="muted">({fmtMonth(c.date)})</span></li>)}</ul>
     </section>
 
     <section>

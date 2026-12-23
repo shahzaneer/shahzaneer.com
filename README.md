@@ -44,7 +44,7 @@ Dates are `YYYY-MM` or `present`.
 | `src/content/services/` | service areas | Services |
 | `src/content/education/` | schools and degrees only (each gets a chapter page) | Education, Journey, CV |
 | `src/content/community/` | community and leadership roles (`chapter: comsats` shows it on that chapter page) | Community, chapters, CV |
-| `src/data/site.ts` | name, role, links, numbers, certifications, courses, skills, aspirations | everywhere |
+| `src/data/site.ts` | name, role, links, numbers, certifications, skills, aspirations | everywhere |
 | `public/brands/` | organisation logos used on chapter pages | chapters |
 
 Chapter branding lives in each experience/education file: `logo` (a path under `public/`, leave out to show an
