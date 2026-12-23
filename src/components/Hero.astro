@@ -1,6 +1,6 @@
 ---
 import Skyline from './Skyline.astro';
-import { site, certifications } from '../data/site';
+import { site } from '../data/site';
 ---
 
 <section class="hero" data-hero aria-labelledby="hero-title">
@@ -10,13 +10,12 @@ import { site, certifications } from '../data/site';
   <canvas class="play" aria-hidden="true" data-play></canvas>
 
   <div class="copy wrap" data-hero-copy>
-    <p class="plate certs">{certifications.map((c) => c.short).join(' · ')} certified</p>
     <h1 id="hero-title">{site.name}</h1>
     <p class="role">{site.role}</p>
     <p class="tagline">{site.tagline}</p>
     <div class="ctas">
       <a class="btn btn-primary" href="/contact">Work with me</a>
-      <a class="btn btn-ghost" href="/experience">See my experience</a>
+      <a class="btn btn-ghost" href={site.resumePdf} download>Download resume</a>
     </div>
     <p class="skip"><a href="/cv">Skip to the facts: read my CV →</a></p>
   </div>
@@ -110,9 +109,6 @@ import { site, certifications } from '../data/site';
   }
   .copy > * {
     pointer-events: auto;
-  }
-  .certs {
-    margin: 0 0 0.9rem;
   }
   h1 {
     font-size: clamp(3.2rem, 10vw, 6.6rem);
