@@ -10,4 +10,7 @@ roles:
 highlights:
   - "Selected through interviews, tests and shortlisting at one of the country's leading software houses."
   - "Learned clean code, design patterns and mobile development (Android and Flutter) from senior engineers."
+logo: /brands/arbisoft.svg
+accent: '#4a90e2'
+scene: code
 ---

@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { courses } from '../data/site';
+import { fmtMonth, monthKey } from '../scripts/dates';
+
+const list = [...courses].sort((a, b) => monthKey(b.date) - monthKey(a.date));
+---
+
+<Base
+  title="Courses"
+  node="certifications"
+  description="Courses and course certificates completed by Shahzaneer Ahmed: AI infrastructure, FinOps, Amazon ECS, logging, MLOps and more."
+>
+  <PageHead
+    eyebrow="Courses · newest first"
+    title="Always learning"
+    lede="Course certificates from training platforms and institutes. These are courses, not vendor certifications: those are on the badge wall."
+  />
+
+  <section class="wrap">
+    <ol class="courses">
+      {list.map((c) => (
+        <li class="card">
+          <p class="when">{fmtMonth(c.date)}</p>
+          <h2>{c.name}</h2>
+          <p class="by">{c.provider}</p>
+          {c.note && <p class="note">{c.note}</p>}
+        </li>
+      ))}
+    </ol>
+    <p class="more"><a href="/certifications">See the certifications →</a></p>
+  </section>
+</Base>
+
+<style>
+  .courses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .when {
+    margin: 0 0 0.3rem;
+    font: 700 0.8rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 0 0 0.3rem;
+  }
+  .by {
+    margin: 0;
+    font-weight: 650;
+    color: var(--accent-2);
+  }
+  .note {
+    margin: 0.6rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .more {
+    margin-top: 2rem;
+  }
+</style>

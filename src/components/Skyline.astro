@@ -1,365 +1,141 @@
 ---
 /**
- * The illustrated skyline: Margalla hills with Faisal Mosque (Islamabad) in the distance,
- * Minar-e-Pakistan, Badshahi Mosque and the GCU clock tower (Lahore) in front, rooftops,
- * trees and the river. Every colour is a CSS variable set by day/night + season, so one
- * drawing serves every theme. Landmarks double as navigation.
- *
- * viewBox is 1600 x 640. Phones crop the sides (xMidYMax slice), so the important
- * landmarks sit between x = 470 and x = 1130.
+ * Hero illustration: truck-art by day, neon signs by night.
+ * Lahore (Minar-e-Pakistan, Badshahi Mosque, GCU clock tower), Islamabad (Faisal Mosque on the Margalla hills),
+ * and the work: server racks, a locked cloud, and a Kubernetes helm in a truck-art petal ring for the sun.
+ * Colours come from CSS variables, so day/night and the seasons restyle it without new markup.
  */
-
-const r = (n: number) => Math.round(n * 10) / 10;
-
-// deterministic pseudo-random so the city looks the same on every build
-let seed = 7;
-const rand = () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
-
-/** Onion dome sitting on (cx, by). */
-function onion(cx: number, by: number, w: number, h: number) {
-  return `M${r(cx - w / 2)},${by} C${r(cx - w * 0.64)},${r(by - h * 0.38)} ${r(cx - w * 0.42)},${r(by - h * 0.8)} ${cx},${r(by - h)} C${r(cx + w * 0.42)},${r(by - h * 0.8)} ${r(cx + w * 0.64)},${r(by - h * 0.38)} ${r(cx + w / 2)},${by} Z`;
-}
-
-/** Pointed (Mughal) arch opening: x, y = bottom-left, w x h. */
-function arch(x: number, by: number, w: number, h: number) {
-  const s = by - h * 0.62;
-  return `M${x},${by} L${x},${r(s)} Q${x},${r(by - h)} ${r(x + w / 2)},${r(by - h)} Q${r(x + w)},${r(by - h)} ${r(x + w)},${r(s)} L${r(x + w)},${by} Z`;
-}
-
-/** A Mughal minaret: tapered shaft, balcony bands and a chhatri (small domed pavilion). */
-function minaret(x: number, by: number, h: number, w: number, bands = 3) {
-  const top = by - h;
-  const tw = w * 0.72;
-  const shaft = `M${r(x - w / 2)},${by} L${r(x - tw / 2)},${top} L${r(x + tw / 2)},${top} L${r(x + w / 2)},${by} Z`;
-  const bandRects: string[] = [];
-  for (let i = 1; i <= bands; i++) {
-    const y = by - (h * i) / (bands + 0.6);
-    const bw = w - ((w - tw) * i) / (bands + 0.6) + w * 0.55;
-    bandRects.push(`<rect x="${r(x - bw / 2)}" y="${r(y - 3)}" width="${r(bw)}" height="${r(Math.max(3, w * 0.28))}" rx="1" />`);
-  }
-  // chhatri: platform, four posts, dome
-  const cw = tw * 1.5;
-  const ch = w * 1.1;
-  const chhatri =
-    `<rect x="${r(x - cw / 2)}" y="${r(top - 3)}" width="${r(cw)}" height="3" />` +
-    `<rect x="${r(x - cw / 2 + 0.5)}" y="${r(top - 3 - ch)}" width="${r(cw * 0.16)}" height="${r(ch)}" />` +
-    `<rect x="${r(x + cw / 2 - 0.5 - cw * 0.16)}" y="${r(top - 3 - ch)}" width="${r(cw * 0.16)}" height="${r(ch)}" />` +
-    `<rect x="${r(x - cw / 2 - 1)}" y="${r(top - 5 - ch)}" width="${r(cw + 2)}" height="2.5" />`;
-  const dome = onion(x, r(top - 5 - ch), cw * 0.95, cw * 1.05);
-  return { shaft, bands: bandRects.join(''), chhatri, dome, domeTop: top - 5 - ch - cw * 1.05 };
-}
-
-/* ---------------- Badshahi Mosque ---------------- */
-const B = { cx: 955, base: 522 };
-const hallL = 838,
-  hallR = 1072,
-  hallTop = 412;
-const bTallL = minaret(806, B.base, 238, 17, 3);
-const bTallR = minaret(1104, B.base, 238, 17, 3);
-const bSmallL = minaret(842, 500, 108, 10, 2);
-const bSmallR = minaret(1068, 500, 108, 10, 2);
-const merlons = Array.from({ length: 23 }, (_, i) => hallL + 4 + i * 10.2)
-  .map((x) => `<rect x="${r(x)}" y="${hallTop - 5}" width="5" height="6" rx="2" />`)
-  .join('');
-const sideArches = [
-  ...Array.from({ length: 5 }, (_, i) => arch(852 + i * 13, 497, 9, 42)),
-  ...Array.from({ length: 5 }, (_, i) => arch(1000 + i * 13, 497, 9, 42)),
-].join(' ');
-
-/* ---------------- Minar-e-Pakistan ---------------- */
-const M = { cx: 690, base: 524 };
-// tapered shaft
-const mShaft = `M${M.cx - 17},482 L${M.cx - 8.5},206 L${M.cx + 8.5},206 L${M.cx + 17},482 Z`;
-const mBands = [410, 340, 268]
-  .map((y) => {
-    const w = 14 + ((y - 206) / (482 - 206)) * 20 + 8;
-    return `<rect x="${r(M.cx - w / 2)}" y="${y}" width="${r(w)}" height="5" rx="1.5" />`;
-  })
-  .join('');
-// flower-petal base (front petals)
-const petals = [
-  `M${M.cx - 62},508 C${M.cx - 62},470 ${M.cx - 34},460 ${M.cx - 22},486 L${M.cx - 22},508 Z`,
-  `M${M.cx + 62},508 C${M.cx + 62},470 ${M.cx + 34},460 ${M.cx + 22},486 L${M.cx + 22},508 Z`,
-  `M${M.cx - 30},508 C${M.cx - 30},466 ${M.cx + 30},466 ${M.cx + 30},508 Z`,
-].join(' ');
-const mTopDome = onion(M.cx, 186, 20, 26);
-
-/* ---------------- GCU clock tower ---------------- */
-const G = { cx: 1290, base: 524 };
-const gArchesLow = Array.from({ length: 8 }, (_, i) => arch(1218 + i * 19.5, 516, 8, 24)).join(' ');
-const gArchesHigh = Array.from({ length: 8 }, (_, i) => arch(1218 + i * 19.5, 486, 8, 18)).join(' ');
-const gCren = Array.from({ length: 16 }, (_, i) => 1208 + i * 10.5)
-  .map((x) => `<rect x="${r(x)}" y="451" width="5.5" height="6" />`)
-  .join('');
-
-/* ---------------- Faisal Mosque (far, on the Margallas) ---------------- */
-const F = { cx: 525, base: 398 };
-
-/* ---------------- City rooftops ---------------- */
-type House = { x: number; w: number; top: number; tank: boolean; dome: boolean };
-const houses: House[] = [];
-{
-  let x = -10;
-  while (x < 1610) {
-    const w = 26 + rand() * 46;
-    // keep rooftops low in front of the landmarks so they stay readable
-    const inFront = (x > 600 && x < 780) || (x > 770 && x < 1140) || (x > 1190 && x < 1390);
-    const minTop = inFront ? 536 : 478;
-    const top = Math.round(minTop + rand() * (inFront ? 18 : 62));
-    houses.push({ x: Math.round(x), w: Math.round(w), top, tank: rand() > 0.72, dome: !inFront && rand() > 0.9 });
-    x += w - 1;
-  }
-}
-const windows: { x: number; y: number; lit: boolean }[] = [];
-for (const h of houses) {
-  const cols = Math.max(1, Math.floor(h.w / 16));
-  const rows = Math.max(1, Math.floor((572 - h.top - 10) / 17));
-  for (let c = 0; c < cols; c++) {
-    for (let rr = 0; rr < rows; rr++) {
-      if (rand() > 0.62) continue;
-      windows.push({
-        x: Math.round(h.x + 6 + c * ((h.w - 12) / cols)),
-        y: Math.round(h.top + 9 + rr * 17),
-        lit: rand() > 0.35,
-      });
-    }
-  }
-}
-
-/* ---------------- Trees ---------------- */
-const trees = Array.from({ length: 26 }, (_, i) => {
-  const x = 20 + i * 62 + rand() * 30;
-  const s = 10 + rand() * 12;
-  return { x: Math.round(x), s: Math.round(s) };
+const helmSpokes = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+  return { x1: Math.cos(a) * 9, y1: Math.sin(a) * 9, x2: Math.cos(a) * 52, y2: Math.sin(a) * 52 };
 });
-
-/* ---------------- Water reflections ---------------- */
-const ripples = Array.from({ length: 30 }, () => ({
-  x: Math.round(rand() * 1560),
-  y: Math.round(588 + rand() * 46),
-  w: Math.round(20 + rand() * 70),
-}));
-
-/* ---------------- Clouds ---------------- */
-const clouds = [
-  { x: 180, y: 120, s: 1.3 },
-  { x: 560, y: 70, s: 0.9 },
-  { x: 900, y: 140, s: 1.6 },
-  { x: 1250, y: 90, s: 1.1 },
-  { x: 1480, y: 170, s: 1.4 },
-];
-const cloudPath = (x: number, y: number, s: number) =>
-  `M${x},${y} a${26 * s},${22 * s} 0 0 1 ${44 * s},-${14 * s} a${30 * s},${28 * s} 0 0 1 ${54 * s},${4 * s} a${22 * s},${20 * s} 0 0 1 ${30 * s},${22 * s} z`;
-
-const landmarks = {
-  services: { label: 'Services', x: B.cx, y: 268 },
-  about: { label: 'About me', x: M.cx, y: 128 },
-  journey: { label: 'My journey', x: G.cx, y: 220 },
-  work: { label: 'My work', x: F.cx, y: 286 },
-};
+const petals = Array.from({ length: 16 }, (_, i) => ({ rot: (i * 360) / 16, c: i % 4 }));
+const flower = Array.from({ length: 6 }, (_, i) => ({ rot: i * 60, c: i % 4 }));
 ---
 
-<svg
-  class="skyline"
-  viewBox="0 0 1600 640"
-  preserveAspectRatio="xMidYMax slice"
-  role="group"
-  aria-label="An illustrated skyline. The landmarks are links to sections of the site."
->
+<svg class="skyline" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="hazeGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" class="haze-stop-a"></stop>
-      <stop offset="1" class="haze-stop-b"></stop>
-    </linearGradient>
-    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" class="water-a"></stop>
-      <stop offset="1" class="water-b"></stop>
-    </linearGradient>
-    <radialGradient id="uplight" cx="0.5" cy="1" r="0.8">
-      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.55"></stop>
-      <stop offset="1" stop-color="#ffcf6b" stop-opacity="0"></stop>
-    </radialGradient>
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"></feGaussianBlur>
+      <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+    <pattern id="sk-scallop" width="40" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 0Q20 30 40 0Z" class="p1"></path>
+      <path d="M8 0Q20 19 32 0Z" class="p2"></path>
+      <circle cx="20" cy="4" r="3.2" class="p3"></circle>
+    </pattern>
+    <pattern id="sk-mirror" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M15 2L28 15L15 28L2 15Z" fill="#19c37d"></path>
+      <path d="M15 8L22 15L15 22L8 15Z" fill="#e8fbff"></path>
+    </pattern>
+
+    <symbol id="sk-minar" viewBox="0 0 100 300">
+      <path d="M50 2 L50 18"></path>
+      <path d="M44 42 Q50 14 56 42 Z"></path>
+      <path d="M43 42 L57 42 L63 228 L37 228 Z"></path>
+      <path d="M40 96 L60 96 M39 152 L61 152" fill="none"></path>
+      <path d="M6 300 Q18 246 37 228 L63 228 Q82 246 94 300 Z"></path>
+      <path d="M26 300 Q30 270 42 262 L58 262 Q70 270 74 300" fill="none"></path>
+    </symbol>
+    <symbol id="sk-badshahi" viewBox="0 0 300 210">
+      <path d="M150 18 L150 6" fill="none"></path>
+      <path d="M104 112 Q96 62 150 30 Q204 62 196 112 Z"></path>
+      <path d="M58 116 Q56 86 80 74 Q104 86 102 116 Z"></path>
+      <path d="M198 116 Q196 86 220 74 Q244 86 242 116 Z"></path>
+      <path d="M40 116 L260 116 L260 210 L40 210 Z"></path>
+      <path d="M128 210 L128 158 Q150 128 172 158 L172 210" class="cut"></path>
+      <path d="M66 210 L66 170 Q80 156 94 170 L94 210 M206 210 L206 170 Q220 156 234 170 L234 210" class="cut"></path>
+      <path d="M8 210 L8 70 L22 70 L22 210 Z M278 210 L278 70 L292 70 L292 210 Z"></path>
+      <path d="M6 70 Q15 50 24 70 M276 70 Q285 50 294 70"></path>
+    </symbol>
+    <symbol id="sk-clock" viewBox="0 0 140 300">
+      <path d="M70 0 L44 72 L96 72 Z"></path>
+      <path d="M46 72 L94 72 L94 300 L46 300 Z"></path>
+      <circle cx="70" cy="104" r="15" class="face"></circle>
+      <path d="M70 104 L70 94 M70 104 L78 108" fill="none"></path>
+      <path d="M0 210 L46 210 L46 300 L0 300 Z M94 210 L140 210 L140 300 L94 300 Z"></path>
+      <path d="M60 300 L60 262 Q70 248 80 262 L80 300" class="cut"></path>
+    </symbol>
+    <symbol id="sk-faisal" viewBox="0 0 200 110">
+      <path d="M42 110 L100 34 L158 110 Z"></path>
+      <path d="M100 34 L100 110 M71 110 L100 72 L129 110" fill="none"></path>
+      <path d="M14 110 L14 20 L20 8 L26 20 L26 110 Z M174 110 L174 20 L180 8 L186 20 L186 110 Z"></path>
+    </symbol>
+    <symbol id="sk-rack" viewBox="0 0 90 150">
+      <path d="M4 4 L86 4 L86 146 L4 146 Z"></path>
+      <path d="M14 26 L76 26 M14 52 L76 52 M14 78 L76 78 M14 104 L76 104 M14 130 L76 130" fill="none"></path>
+    </symbol>
+    <symbol id="sk-cloud" viewBox="0 0 220 120">
+      <path d="M50 112 Q8 112 10 80 Q12 52 44 54 Q48 16 90 14 Q126 12 140 42 Q156 28 178 38 Q198 48 194 70 Q216 76 212 96 Q208 112 186 112 Z"></path>
+    </symbol>
+    <symbol id="sk-lock" viewBox="0 0 100 120">
+      <path d="M26 54 L26 36 Q26 10 50 10 Q74 10 74 36 L74 54" fill="none"></path>
+      <path d="M14 54 L86 54 L86 114 L14 114 Z"></path>
+      <path d="M50 74 L50 94" fill="none"></path>
+    </symbol>
   </defs>
 
-  <!-- clouds (spring: light, monsoon: heavy) -->
-  <g class="clouds" aria-hidden="true">
-    {clouds.map((c, i) => <path class={`cloud c${i}`} d={cloudPath(c.x, c.y, c.s)} />)}
-  </g>
-
-  <!-- Margalla hills, far and near -->
-  <path
-    class="hill-far"
-    aria-hidden="true"
-    d="M0,372 C90,330 160,350 240,318 C320,288 380,330 452,352 C480,360 500,396 560,398 C620,400 640,352 720,336 C800,318 860,350 940,330 C1020,310 1080,282 1170,306 C1260,330 1320,300 1400,286 C1480,272 1540,300 1600,292 L1600,640 L0,640 Z"
-  ></path>
+  <!-- Margalla hills -->
+  <path class="hills-back" d="M0 420 Q120 340 260 380 T520 360 T820 390 T1120 350 T1440 380 L1440 600 L0 600 Z"></path>
+  <path class="hills-front" d="M0 470 Q160 420 330 450 T700 440 T1060 455 T1440 430 L1440 600 L0 600 Z"></path>
 
   <!-- Faisal Mosque, Islamabad -->
-  <a class="landmark lm-work" href="/work" aria-label="My work">
-    <g class="faisal">
-      <path d={`M${F.cx - 48},${F.base} L${F.cx},${F.base - 40} L${F.cx + 48},${F.base} Z`} class="f-main"></path>
-      <path d={`M${F.cx},${F.base - 40} L${F.cx + 48},${F.base} L${F.cx + 14},${F.base} Z`} class="f-shade"></path>
-      {[F.cx - 66, F.cx + 66].map((x) => (
-        <g>
-          <rect x={x - 2} y={F.base - 92} width="4" height="92" class="f-main"></rect>
-          <path d={`M${x - 2},${F.base - 92} L${x},${F.base - 108} L${x + 2},${F.base - 92} Z`} class="f-main"></path>
-        </g>
-      ))}
-      {[F.cx - 40, F.cx + 40].map((x) => (
-        <g class="f-back">
-          <rect x={x - 1.6} y={F.base - 80} width="3.2" height="80"></rect>
-          <path d={`M${x - 1.6},${F.base - 80} L${x},${F.base - 93} L${x + 1.6},${F.base - 80} Z`}></path>
-        </g>
-      ))}
-    </g>
-    <g class="tag" transform={`translate(${landmarks.work.x} ${landmarks.work.y})`} aria-hidden="true">
-      <rect x="-50" y="-17" width="100" height="30" rx="15"></rect>
-      <text y="4" text-anchor="middle">{landmarks.work.label}</text>
-    </g>
-  </a>
+  <use class="mon faisal" href="#sk-faisal" x="250" y="372" width="150" height="82"></use>
 
-  <path
-    class="hill-near"
-    aria-hidden="true"
-    d="M0,430 C120,404 210,420 320,402 C430,384 470,420 560,426 C660,432 700,410 800,418 C920,428 1000,404 1120,410 C1240,416 1300,396 1420,404 C1510,410 1560,398 1600,402 L1600,640 L0,640 Z"
-  ></path>
-
-  <!-- haze between hills and the city (strong in winter) -->
-  <rect class="haze" x="0" y="250" width="1600" height="390" fill="url(#hazeGrad)" aria-hidden="true"></rect>
-
-  <!-- Minar-e-Pakistan -->
-  <a class="landmark lm-about" href="/about" aria-label="About me">
-    <ellipse class="glow" cx={M.cx} cy="470" rx="70" ry="160" fill="url(#uplight)"></ellipse>
-    <g class="minar">
-      <rect x={M.cx - 70} y="506" width="140" height="20" class="m-shade"></rect>
-      <rect x={M.cx - 52} y="498" width="104" height="10" class="m-main"></rect>
-      <path d={petals} class="m-main"></path>
-      <path d={`M${M.cx - 22},508 L${M.cx - 22},486 C${M.cx - 34},460 ${M.cx - 62},470 ${M.cx - 62},508 Z`} class="m-shade" opacity=".35"></path>
-      <path d={mShaft} class="m-main"></path>
-      <path d={`M${M.cx},206 L${M.cx + 8.5},206 L${M.cx + 17},482 L${M.cx},482 Z`} class="m-shade" opacity=".55"></path>
-      <g class="m-band" set:html={mBands}></g>
-      <rect x={M.cx - 15} y="201" width="30" height="6" rx="2" class="m-band"></rect>
-      <rect x={M.cx - 6} y="186" width="12" height="16" class="m-main"></rect>
-      <path d={mTopDome} class="m-main"></path>
-      <rect x={M.cx - 0.8} y="152" width="1.6" height="10" class="m-band"></rect>
+  <!-- the sun: a Kubernetes helm inside a truck-art petal ring -->
+  <g class="sun" transform="translate(1110 128)">
+    <g class="petal-ring">
+      {petals.map((p) => <ellipse cx="0" cy="-86" rx="9" ry="18" class={`pc${p.c}`} transform={`rotate(${p.rot})`}></ellipse>)}
+      <circle r="66" class="ring-dash" fill="none"></circle>
     </g>
-    <g class="tag" transform={`translate(${landmarks.about.x} ${landmarks.about.y})`} aria-hidden="true">
-      <rect x="-52" y="-17" width="104" height="30" rx="15"></rect>
-      <text y="4" text-anchor="middle">{landmarks.about.label}</text>
+    <circle r="58" class="sun-disc"></circle>
+    <g class="helm">
+      <circle r="30" fill="none"></circle>
+      <circle r="9" fill="none"></circle>
+      {helmSpokes.map((s) => <path d={`M${s.x1} ${s.y1} L${s.x2} ${s.y2}`}></path>)}
+      {helmSpokes.map((s) => <circle cx={s.x2} cy={s.y2} r="5"></circle>)}
     </g>
-  </a>
-
-  <!-- Badshahi Mosque -->
-  <a class="landmark lm-services" href="/services" aria-label="Services">
-    <ellipse class="glow" cx={B.cx} cy="500" rx="190" ry="140" fill="url(#uplight)"></ellipse>
-    <g class="badshahi">
-      <!-- courtyard walls -->
-      <rect x="800" y="478" width="310" height="46" class="stone-shade"></rect>
-      <!-- tall corner minarets -->
-      {[bTallL, bTallR].map((m) => (
-        <g>
-          <path d={m.shaft} class="stone"></path>
-          <g class="marble" set:html={m.bands}></g>
-          <g class="marble" set:html={m.chhatri}></g>
-          <path d={m.dome} class="marble"></path>
-        </g>
-      ))}
-      <!-- prayer hall -->
-      <rect x={hallL} y={hallTop} width={hallR - hallL} height={500 - hallTop} class="stone"></rect>
-      <g class="stone" set:html={merlons}></g>
-      <path d={sideArches} class="stone-deep"></path>
-      <!-- central iwan -->
-      <rect x="914" y="386" width="82" height="114" class="stone"></rect>
-      <rect x="914" y="386" width="82" height="4" class="marble"></rect>
-      <path d={arch(928, 500, 54, 92)} class="marble"></path>
-      <path d={arch(933, 500, 44, 84)} class="stone-deep"></path>
-      <!-- domes -->
-      <rect x="922" y="380" width="66" height="10" class="marble-shade"></rect>
-      <path d={onion(955, 382, 72, 78)} class="marble"></path>
-      <path d={`M955,304 C${955 + 72 * 0.42},${382 - 78 * 0.8} ${955 + 72 * 0.64},${382 - 78 * 0.38} ${955 + 36},382 L955,382 Z`} class="marble-shade" opacity=".6"></path>
-      <rect x="954" y="290" width="2" height="16" class="marble"></rect>
-      <circle cx="955" cy="294" r="3" class="gold"></circle>
-      {[878, 1032].map((x) => (
-        <g>
-          <rect x={x - 22} y="404" width="44" height="9" class="marble-shade"></rect>
-          <path d={onion(x, 406, 50, 52)} class="marble"></path>
-          <path d={`M${x},354 C${x + 50 * 0.42},${406 - 52 * 0.8} ${x + 50 * 0.64},${406 - 52 * 0.38} ${x + 25},406 L${x},406 Z`} class="marble-shade" opacity=".6"></path>
-          <rect x={x - 0.8} y="343" width="1.6" height="12" class="marble"></rect>
-        </g>
-      ))}
-      <!-- hall corner minarets -->
-      {[bSmallL, bSmallR].map((m) => (
-        <g>
-          <path d={m.shaft} class="stone"></path>
-          <g class="marble" set:html={m.bands}></g>
-          <g class="marble" set:html={m.chhatri}></g>
-          <path d={m.dome} class="marble"></path>
-        </g>
-      ))}
-    </g>
-    <g class="tag" transform={`translate(${landmarks.services.x} ${landmarks.services.y})`} aria-hidden="true">
-      <rect x="-46" y="-17" width="92" height="30" rx="15"></rect>
-      <text y="4" text-anchor="middle">{landmarks.services.label}</text>
-    </g>
-  </a>
-
-  <!-- GCU clock tower -->
-  <a class="landmark lm-journey" href="/journey" aria-label="My journey">
-    <ellipse class="glow" cx={G.cx} cy="480" rx="110" ry="140" fill="url(#uplight)"></ellipse>
-    <g class="gcu">
-      <rect x="1206" y="456" width="168" height="68" class="g-main"></rect>
-      <g class="g-main" set:html={gCren}></g>
-      <path d={gArchesLow} class="g-deep"></path>
-      <path d={gArchesHigh} class="g-deep"></path>
-      <rect x="1270" y="330" width="40" height="194" class="g-main"></rect>
-      <rect x="1291" y="330" width="19" height="194" class="g-shade" opacity=".5"></rect>
-      <rect x="1275" y="292" width="30" height="40" class="g-main"></rect>
-      <path d="M1273,293 L1290,236 L1307,293 Z" class="g-main"></path>
-      <path d="M1290,236 L1307,293 L1290,293 Z" class="g-shade" opacity=".5"></path>
-      <path d="M1266,332 L1270,308 L1274,332 Z M1306,332 L1310,308 L1314,332 Z" class="g-main"></path>
-      <circle cx="1290" cy="350" r="11" class="marble"></circle>
-      <path d="M1290,350 L1290,342 M1290,350 L1296,353" stroke="#3b2a1d" stroke-width="1.6" stroke-linecap="round"></path>
-      <path d={[arch(1281, 420, 8, 30), arch(1292, 420, 8, 30), arch(1281, 470, 8, 30), arch(1292, 470, 8, 30), arch(1284, 318, 12, 18)].join(' ')} class="g-deep"></path>
-      <rect x="1289.2" y="222" width="1.6" height="16" class="g-main"></rect>
-    </g>
-    <g class="tag" transform={`translate(${landmarks.journey.x} ${landmarks.journey.y})`} aria-hidden="true">
-      <rect x="-56" y="-17" width="112" height="30" rx="15"></rect>
-      <text y="4" text-anchor="middle">{landmarks.journey.label}</text>
-    </g>
-  </a>
-
-  <!-- rooftops -->
-  <g class="city" aria-hidden="true">
-    {houses.map((h) => (
-      <g>
-        <rect x={h.x} y={h.top} width={h.w} height={640 - h.top} class="house"></rect>
-        <rect x={h.x} y={h.top - 3} width={h.w} height="4" class="parapet"></rect>
-        {h.tank && <rect x={h.x + h.w * 0.55} y={h.top - 11} width="10" height="9" rx="2" class="tank"></rect>}
-        {h.dome && <path d={onion(h.x + h.w / 2, h.top - 2, 16, 18)} class="house-dome"></path>}
-      </g>
-    ))}
-    {windows.map((w) => <rect x={w.x} y={w.y} width="5" height="8" rx="1" class={w.lit ? 'win lit' : 'win'}></rect>)}
   </g>
 
-  <!-- trees -->
-  <g class="trees" aria-hidden="true">
-    {trees.map((t) => (
-      <g>
-        <circle cx={t.x} cy={572 - t.s * 0.6} r={t.s} class="tree"></circle>
-        <circle cx={t.x + t.s * 0.8} cy={572 - t.s * 0.3} r={t.s * 0.75} class="tree"></circle>
-        <circle cx={t.x - t.s * 0.75} cy={572 - t.s * 0.25} r={t.s * 0.7} class="tree"></circle>
-        <circle cx={t.x - t.s * 0.2} cy={572 - t.s * 1.05} r={t.s * 0.32} class="blossom"></circle>
-        <circle cx={t.x + t.s * 0.6} cy={572 - t.s * 0.75} r={t.s * 0.22} class="blossom"></circle>
-      </g>
-    ))}
+  <!-- a secured cloud -->
+  <g class="cloudlock">
+    <use class="mon cloud" href="#sk-cloud" x="760" y="96" width="190" height="104"></use>
+    <g transform="translate(855 160)">
+      <circle r="30" class="medal"></circle>
+      <use class="mon lock" href="#sk-lock" x="-17" y="-21" width="34" height="41"></use>
+    </g>
+  </g>
+  <!-- fibre from racks to the cloud: packets flow at night -->
+  <path class="fibre" d="M182 420 C 300 330 560 250 790 196" fill="none"></path>
+
+  <!-- the city -->
+  <g class="city">
+    <use class="mon rack" href="#sk-rack" x="60" y="398" width="84" height="140"></use>
+    <use class="mon rack r2" href="#sk-rack" x="150" y="420" width="72" height="118"></use>
+    <use class="mon minar" href="#sk-minar" x="620" y="190" width="116" height="348"></use>
+    <use class="mon badshahi" href="#sk-badshahi" x="770" y="318" width="316" height="221"></use>
+    <use class="mon clock" href="#sk-clock" x="1150" y="256" width="132" height="283"></use>
+  </g>
+  <g class="leds">
+    <circle cx="125" cy="418" r="3.5"></circle><circle cx="125" cy="442" r="3.5"></circle><circle cx="125" cy="467" r="3.5"></circle>
+    <circle cx="125" cy="491" r="3.5"></circle><circle cx="205" cy="438" r="3"></circle><circle cx="205" cy="459" r="3"></circle>
+    <circle cx="205" cy="480" r="3"></circle>
   </g>
 
-  <!-- river -->
-  <rect x="0" y="574" width="1600" height="66" fill="url(#waterGrad)" aria-hidden="true"></rect>
-  <g class="ripples" aria-hidden="true">
-    {ripples.map((p) => <rect x={p.x} y={p.y} width={p.w} height="2" rx="1" class="ripple"></rect>)}
+  <!-- truck-art road: blue band, scallop fringe, mirror-work -->
+  <rect class="road" x="0" y="538" width="1440" height="62"></rect>
+  <rect x="0" y="538" width="1440" height="22" fill="url(#sk-scallop)" class="road-fringe"></rect>
+  <rect x="0" y="572" width="1440" height="28" fill="url(#sk-mirror)" class="road-mirror"></rect>
+  <path class="road-line" d="M0 538 L1440 538"></path>
+
+  <!-- painted flowers -->
+  <g class="flower" transform="translate(1380 500) scale(.62)">
+    {flower.map((f) => <ellipse cx="0" cy="-24" rx="13" ry="24" class={`pc${f.c}`} transform={`rotate(${f.rot})`}></ellipse>)}
+    <circle r="12" fill="#fff"></circle><circle r="6" fill="#e63946"></circle>
+  </g>
+  <g class="flower" transform="translate(590 512) scale(.48)">
+    {flower.map((f) => <ellipse cx="0" cy="-24" rx="13" ry="24" class={`pc${(f.c + 1) % 4}`} transform={`rotate(${f.rot})`}></ellipse>)}
+    <circle r="12" fill="#fff"></circle><circle r="6" fill="#1c3fd1"></circle>
   </g>
 </svg>
 
@@ -368,302 +144,134 @@ const landmarks = {
     width: 100%;
     height: 100%;
     overflow: visible;
+    /* day palette (truck-art) */
+    --o: #1b1b3a;
+    --sw: 3;
+    --hills-back: #8fc79a;
+    --hills-front: #5fae76;
+    --f-minar: #f6f1e7;
+    --f-badshahi: #e63946;
+    --f-clock: #ffb703;
+    --f-faisal: #f6f1e7;
+    --f-rack: #2ec45f;
+    --f-cloud: #ffffff;
+    --f-lock: #ffb703;
+    --road: #1c3fd1;
+    --p0: #e63946;
+    --p1: #1c3fd1;
+    --p2: #2ec45f;
+    --p3: #ffb703;
   }
+  .mon {
+    stroke: var(--o);
+    stroke-width: var(--sw);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: fill 0.8s, stroke 0.8s;
+  }
+  .minar { fill: var(--f-minar); }
+  .badshahi { fill: var(--f-badshahi); }
+  .clock { fill: var(--f-clock); }
+  .faisal { fill: var(--f-faisal); }
+  .rack { fill: var(--f-rack); }
+  .cloud { fill: var(--f-cloud); }
+  .lock { fill: var(--f-lock); stroke-width: 6; }
+  .hills-back { fill: var(--hills-back); transition: fill 0.8s; }
+  .hills-front { fill: var(--hills-front); transition: fill 0.8s; }
+  .road { fill: var(--road); }
+  .road-line { stroke: var(--o); stroke-width: 3; }
+  .p1 { fill: #e63946; }
+  .p2 { fill: #ffb703; }
+  .p3 { fill: #ffffff; }
+  .pc0 { fill: var(--p0); }
+  .pc1 { fill: var(--p1); }
+  .pc2 { fill: var(--p2); }
+  .pc3 { fill: var(--p3); }
+  .medal { fill: #1c3fd1; stroke: var(--o); stroke-width: 3; }
+  .ring-dash { stroke: var(--o); stroke-width: 3; stroke-dasharray: 4 8; }
+  .sun-disc { fill: #ffb703; stroke: var(--o); stroke-width: 3; }
+  .helm { fill: none; stroke: #1c3fd1; stroke-width: 7; stroke-linecap: round; }
+  .helm circle[r='5'] { fill: #1c3fd1; }
+  .fibre { stroke: var(--o); stroke-width: 2; stroke-dasharray: 2 8; opacity: 0.45; }
+  .leds circle { fill: #ffe066; }
+  .cut { fill: #1b1b3a; }
+  .face { fill: #fff; }
+  :global(html[data-time='night']) .cut,
+  :global(html[data-time='night']) .face { fill: none; }
+  .petal-ring { animation: spin 60s linear infinite; }
+  .flower { opacity: 0.95; }
 
-  /* ---------- colour roles (DAY defaults) ---------- */
-  .skyline {
-    --hill-far: #9fb3a6;
-    --hill-near: #7f9b84;
-    --haze-a: rgb(246 227 196 / 0);
-    --haze-b: rgb(246 227 196 / 0.35);
-    --stone: #b5482f;
-    --stone-shade: #94381f;
-    --stone-deep: #6e2615;
-    --marble: #f6f1e7;
-    --marble-shade: #d6cbb8;
-    --m-main: #efe8d9;
-    --m-shade: #c9bca5;
-    --g-main: #c9965f;
-    --g-shade: #a4733f;
-    --g-deep: #6f4a26;
-    --faisal: #e6ebe7;
-    --faisal-shade: #c6cfca;
-    --house: #c7a37f;
-    --parapet: #b08a66;
-    --tank: #4d4a46;
-    --win: #7d6047;
-    --win-lit: #7d6047;
-    --tree: #5f8a5b;
-    --blossom: transparent;
-    --water-a: #8fb8c0;
-    --water-b: #6f9aa4;
-    --ripple: rgb(255 255 255 / 0.45);
-    --cloud: rgb(255 255 255 / 0.85);
-    --cloud-opacity: 0;
-    --glow: 0;
-    --gold: #d9a425;
-    --tag-bg: rgb(255 250 242 / 0.95);
-    --tag-ink: #1b2a30;
-  }
-
-  /* seasons by day */
-  :global(html[data-season='winter']) .skyline {
-    --hill-far: #b9b8ab;
-    --hill-near: #a3a596;
-    --haze-a: rgb(222 210 190 / 0.25);
-    --haze-b: rgb(222 210 190 / 0.75);
-    --tree: #6f8063;
-    --water-a: #a9b4b0;
-    --water-b: #8c9895;
-  }
-  :global(html[data-season='spring']) .skyline {
-    --hill-far: #93b79c;
-    --hill-near: #6fa274;
-    --tree: #4f9a55;
-    --blossom: #f6a6c1;
-    --cloud-opacity: 0.8;
-  }
-  :global(html[data-season='monsoon']) .skyline {
-    --hill-far: #6f8a7e;
-    --hill-near: #4f7a5a;
-    --haze-a: rgb(160 170 175 / 0.1);
-    --haze-b: rgb(160 170 175 / 0.45);
-    --tree: #2f7a40;
-    --cloud: #6e7a84;
-    --cloud-opacity: 1;
-    --water-a: #6d8a90;
-    --water-b: #4f6c72;
-  }
-  :global(html[data-season='summer']) .skyline {
-    --hill-far: #a9b48f;
-    --hill-near: #92a06e;
-    --haze-b: rgb(255 236 190 / 0.45);
-    --tree: #5d8f44;
-  }
-
-  /* ---------- NIGHT ---------- */
+  /* ---------- night: neon signs ---------- */
   :global(html[data-time='night']) .skyline {
-    --hill-far: #12303b;
-    --hill-near: #0d2730;
-    --haze-a: rgb(30 50 60 / 0);
-    --haze-b: rgb(30 50 60 / 0.35);
-    --stone: #7d3424;
-    --stone-shade: #5a2417;
-    --stone-deep: #2e110a;
-    --marble: #f2dfb6;
-    --marble-shade: #c8ad7c;
-    --m-main: #f1e2bf;
-    --m-shade: #b9a27a;
-    --g-main: #8a6640;
-    --g-shade: #5f4428;
-    --g-deep: #ffcf6b;
-    --faisal: #d8dde0;
-    --faisal-shade: #9aa6ad;
-    --house: #13262e;
-    --parapet: #1b333c;
-    --tank: #0a171c;
-    --win: #20343c;
-    --win-lit: #ffc65c;
-    --tree: #0b1f22;
-    --water-a: #0c2833;
-    --water-b: #061a22;
-    --ripple: rgb(255 200 110 / 0.5);
-    --cloud: rgb(40 60 75 / 0.9);
-    --glow: 1;
-    --gold: #ffd36b;
-    --tag-bg: rgb(11 39 49 / 0.95);
-    --tag-ink: #f3ede2;
+    --o: transparent;
+    --hills-back: #121741;
+    --hills-front: #0d1236;
+    --f-minar: none;
+    --f-badshahi: none;
+    --f-clock: none;
+    --f-faisal: none;
+    --f-rack: none;
+    --f-cloud: rgb(34 225 255 / 0.06);
+    --f-lock: none;
+    --road: #080b22;
+    --p0: #ff3d7f;
+    --p1: #ffb627;
+    --p2: #22e1ff;
+    --p3: #19c37d;
   }
-  :global(html[data-time='night'][data-season='winter']) .skyline {
-    --haze-a: rgb(70 66 70 / 0.2);
-    --haze-b: rgb(70 66 70 / 0.65);
+  :global(html[data-time='night']) .mon {
+    stroke-width: 3.4;
+    filter: url(#neon);
   }
-  :global(html[data-time='night'][data-season='spring']) .skyline {
-    --blossom: #8c4a63;
-  }
-  :global(html[data-time='night'][data-season='monsoon']) .skyline {
-    --cloud: rgb(22 32 40 / 0.95);
-  }
-
-  /* ---------- apply roles ---------- */
-  .hill-far {
-    fill: var(--hill-far);
-  }
-  .hill-near {
-    fill: var(--hill-near);
-  }
-  .haze-stop-a {
-    stop-color: var(--haze-a);
-  }
-  .haze-stop-b {
-    stop-color: var(--haze-b);
-  }
-  .stone,
-  .stone :global(rect) {
-    fill: var(--stone);
-  }
-  .stone-shade {
-    fill: var(--stone-shade);
-  }
-  .stone-deep {
-    fill: var(--stone-deep);
-  }
-  .marble,
-  .marble :global(rect) {
-    fill: var(--marble);
-  }
-  .marble-shade {
-    fill: var(--marble-shade);
-  }
-  .m-main {
-    fill: var(--m-main);
-  }
-  .m-shade {
-    fill: var(--m-shade);
-  }
-  .m-band,
-  .m-band :global(rect) {
-    fill: var(--m-shade);
-  }
-  .g-main,
-  .g-main :global(rect) {
-    fill: var(--g-main);
-  }
-  .g-shade {
-    fill: var(--g-shade);
-  }
-  .g-deep {
-    fill: var(--g-deep);
-  }
-  .f-main {
-    fill: var(--faisal);
-  }
-  .f-shade {
-    fill: var(--faisal-shade);
-  }
-  .f-back {
-    fill: var(--faisal-shade);
-  }
-  .house {
-    fill: var(--house);
-  }
-  .parapet,
-  .house-dome {
-    fill: var(--parapet);
-  }
-  .tank {
-    fill: var(--tank);
-  }
-  .win {
-    fill: var(--win);
-    transition: fill 0.8s;
-  }
-  .win.lit {
-    fill: var(--win-lit);
-  }
-  .tree {
-    fill: var(--tree);
-  }
-  .blossom {
-    fill: var(--blossom);
-  }
-  .water-a {
-    stop-color: var(--water-a);
-  }
-  .water-b {
-    stop-color: var(--water-b);
-  }
-  .ripple {
-    fill: var(--ripple);
-  }
-  .gold {
-    fill: var(--gold);
-  }
-  .glow {
-    opacity: var(--glow);
-    transition: opacity 0.8s;
-  }
-  .clouds {
-    opacity: var(--cloud-opacity);
-    transition: opacity 0.8s;
-  }
-  .cloud {
-    fill: var(--cloud);
-    animation: drift 90s linear infinite alternate;
-  }
-  .cloud.c1,
-  .cloud.c3 {
-    animation-duration: 120s;
-    animation-direction: alternate-reverse;
-  }
-  @keyframes drift {
-    from {
-      transform: translateX(-40px);
-    }
-    to {
-      transform: translateX(60px);
-    }
-  }
-  .ripple {
-    animation: shimmer 6s ease-in-out infinite alternate;
-  }
-  .ripple:nth-child(3n) {
-    animation-delay: -2s;
-  }
-  .ripple:nth-child(3n + 1) {
-    animation-delay: -4s;
-  }
-  @keyframes shimmer {
-    from {
-      opacity: 0.25;
-      transform: translateX(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(6px);
-    }
-  }
-
-  /* ---------- landmarks as links ---------- */
-  .landmark {
-    cursor: pointer;
-    outline: none;
-  }
-  .landmark > g:not(.tag) {
-    transition: filter 0.3s, transform 0.4s var(--ease);
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-  }
-  .landmark:hover > g:not(.tag),
-  .landmark:focus-visible > g:not(.tag) {
-    filter: brightness(1.08) drop-shadow(0 0 10px rgb(255 207 107 / 0.55));
-    transform: translateY(-3px);
-  }
-  .tag {
-    opacity: 0;
-    transition: opacity 0.25s, transform 0.25s;
-    pointer-events: none;
-  }
-  .tag rect {
-    fill: var(--tag-bg);
-    stroke: var(--gold);
-    stroke-width: 1.5;
-  }
-  .tag text {
-    fill: var(--tag-ink);
-    font: 600 15px var(--font-body);
-  }
-  .landmark:hover .tag,
-  .landmark:focus-visible .tag {
-    opacity: 1;
-  }
-  .landmark:focus-visible .tag rect {
+  :global(html[data-time='night']) .minar { stroke: #ff3d7f; animation: flicker 7s 3s infinite; }
+  :global(html[data-time='night']) .badshahi { stroke: #ffb627; }
+  :global(html[data-time='night']) .clock { stroke: #22e1ff; }
+  :global(html[data-time='night']) .faisal { stroke: #9fb6ff; stroke-width: 2.6; }
+  :global(html[data-time='night']) .rack { stroke: #19c37d; }
+  :global(html[data-time='night']) .cloud { stroke: #22e1ff; }
+  :global(html[data-time='night']) .lock { stroke: #ffb627; stroke-width: 7; }
+  :global(html[data-time='night']) .medal { fill: #1a0f3d; stroke: #ffb627; filter: url(#neon); }
+  :global(html[data-time='night']) .sun-disc { fill: #0b0f2a; stroke: none; }
+  :global(html[data-time='night']) .helm { stroke: #22e1ff; filter: url(#neon); }
+  :global(html[data-time='night']) .helm circle[r='5'] { fill: #22e1ff; }
+  :global(html[data-time='night']) .ring-dash { stroke: #ffb627; }
+  :global(html[data-time='night']) .road-line { stroke: #ff3d7f; stroke-width: 2.5; filter: url(#neon); }
+  :global(html[data-time='night']) .road-fringe { opacity: 0.9; }
+  :global(html[data-time='night']) .p1 { fill: #ff3d7f; }
+  :global(html[data-time='night']) .p2 { fill: #ffb627; }
+  :global(html[data-time='night']) .p3 { fill: #22e1ff; }
+  :global(html[data-time='night']) .fibre {
+    stroke: #22e1ff;
     stroke-width: 3;
+    opacity: 0.9;
+    stroke-dasharray: 3 14;
+    animation: flow 1.6s linear infinite;
+    filter: url(#neon);
   }
-  /* touch screens have no hover: show the labels quietly */
-  @media (hover: none) {
-    .tag {
-      opacity: 0.92;
-    }
+  :global(html[data-time='night']) .leds circle { fill: #19c37d; animation: blink 1.8s steps(2) infinite; }
+  :global(html[data-time='night']) .leds circle:nth-child(2n) { animation-delay: -0.7s; }
+  :global(html[data-time='night']) .leds circle:nth-child(3n) { animation-delay: -1.1s; fill: #ffb627; }
+  :global(html[data-time='night']) .hills-back { stroke: #2e355f; stroke-width: 2; }
+
+  /* ---------- seasons ---------- */
+  /* winter: smoggy, muted hills */
+  :global(html[data-season='winter'][data-time='day']) .skyline { --hills-back: #a8b6c9; --hills-front: #8296b0; }
+  /* monsoon: deep jewel greens */
+  :global(html[data-season='monsoon'][data-time='day']) .skyline { --hills-back: #3f9c7a; --hills-front: #1f7a5c; --road: #0f5a6b; }
+  :global(html[data-season='monsoon'][data-time='night']) .skyline { --hills-back: #072a2c; --hills-front: #04201f; }
+  /* summer: scorched ochre */
+  :global(html[data-season='summer'][data-time='day']) .skyline { --hills-back: #d9b25a; --hills-front: #b88a3a; }
+  :global(html[data-season='summer'][data-time='night']) .skyline { --hills-back: #2a1236; --hills-front: #1d0d2a; }
+  /* spring: fresh green, already the default */
+  :global(html[data-season='spring'][data-time='night']) .skyline { --hills-back: #2a0f45; --hills-front: #1c0b36; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes flow { to { stroke-dashoffset: -34; } }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  @keyframes flicker {
+    0%, 92%, 100% { opacity: 1; }
+    93% { opacity: 0.35; }
+    94% { opacity: 1; }
+    96% { opacity: 0.5; }
   }
 </style>

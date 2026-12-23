@@ -13,4 +13,6 @@ highlights:
   - "Configured Cloudflare WAF, rate limiting and DDoS protection, with CloudWatch alarms and GuardDuty."
   - "Led a credential-exposure incident response: revoked keys, audited CloudTrail and moved to IAM role-based auth."
 stack: [Python, Go, FastAPI, Docker, GitHub Actions, AWS, Cloudflare]
+accent: '#19c37d'
+scene: code
 ---

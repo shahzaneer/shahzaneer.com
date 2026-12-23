@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Medallion from '../components/Medallion.astro';
+import ChapterScene from '../components/ChapterScene.astro';
+import { educationChapters } from '../scripts/chapters';
+import { fmtRange } from '../scripts/dates';
+
+const schools = await educationChapters();
+---
+
+<Base
+  title="Education"
+  node="education"
+  description="Shahzaneer Ahmed's education, newest first: BS Computer Science at COMSATS University Islamabad, Government College University Lahore, Sacred Heart Cathedral High School and The Educators."
+>
+  <PageHead
+    eyebrow="Education · newest first"
+    title="Schools that shaped me"
+    lede="A degree in Islamabad, and before it, Lahore: the college, the school and the classroom where it started."
+  />
+
+  <ol class="wrap schools">
+    {schools.map((s, i) => (
+      <li style={`--acc:${s.accent}`}>
+        <a class="school card" href={`/journey/${s.slug}`}>
+          <div class="art"><ChapterScene scene={s.scene} accent={s.accent} /></div>
+          <div class="body">
+            <div class="head">
+              <Medallion name={s.name} logo={s.logo} accent={s.accent} size="sm" />
+              <div>
+                <p class="when">{fmtRange(s.start, s.end)}{s.place && ` · ${s.place}`}</p>
+                <h2>{s.name}</h2>
+              </div>
+            </div>
+            <p class="cred">{s.title}{s.sub && <span> · {s.sub}</span>}</p>
+            {s.highlights[i === 0 ? 2 : 0] && <p class="hl">{s.highlights[i === 0 ? 2 : 0]}</p>}
+            <span class="open">Open the chapter <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <section class="wrap note">
+    <p>Short courses and course certificates have their own page: <a href="/courses">Courses</a>. Industry certifications are on <a href="/certifications">Certifications</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .schools {
+    list-style: none;
+    margin: 0 auto;
+    display: grid;
+    gap: 1.6rem;
+  }
+  .school {
+    display: grid;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--ink);
+    border-top: 8px solid var(--acc);
+    transition: transform 0.25s var(--ease);
+  }
+  .school:hover {
+    transform: translateY(-3px);
+  }
+  .art {
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #c4ecff, #fff4dc);
+    padding: 0.6rem 0.6rem 0;
+  }
+  :global(html[data-time='night']) .art {
+    background: linear-gradient(180deg, #12052e, #0b0f2a);
+  }
+  .head {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+  .when {
+    margin: 0 0 0.2rem;
+    font: 700 0.8rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 4.4vw, 2.5rem);
+  }
+  .cred {
+    margin: 0.8rem 0 0.4rem;
+    font-weight: 750;
+    color: var(--accent);
+  }
+  .cred span {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .hl {
+    color: var(--ink-soft);
+  }
+  .open {
+    font-weight: 750;
+    color: var(--accent-2);
+  }
+  @media (min-width: 820px) {
+    .school {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+    }
+  }
+  .note {
+    margin-top: 2rem;
+    color: var(--ink-soft);
+  }
+</style>

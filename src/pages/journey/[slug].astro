@@ -1,0 +1,292 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Medallion from '../../components/Medallion.astro';
+import ChapterScene from '../../components/ChapterScene.astro';
+import { allChapters, type Chapter } from '../../scripts/chapters';
+import { fmtRange, monthKey } from '../../scripts/dates';
+
+export async function getStaticPaths() {
+  const chapters = await allChapters();
+  return chapters.map((c, i) => ({
+    params: { slug: c.slug },
+    props: { c, newer: chapters[i - 1] ?? null, older: chapters[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  c: Chapter;
+  newer: Chapter | null;
+  older: Chapter | null;
+}
+const { c, newer, older } = Astro.props;
+const { Content } = await render(c.entry);
+const community = (await getCollection('community', (x) => x.data.chapter === c.slug)).sort(
+  (a, b) => monthKey(b.data.end) - monthKey(a.data.end) || monthKey(b.data.start) - monthKey(a.data.start),
+);
+const kindLabel = c.kind === 'education' ? 'Education' : c.jobKind === 'teaching' ? 'Teaching' : 'Experience';
+const cardColours = ['#ff3d7f', '#ffb627', '#22e1ff', '#19c37d'];
+const description = `${c.name}: ${c.title}, ${fmtRange(c.start, c.end)}. A chapter of Shahzaneer Ahmed's journey.`;
+---
+
+<Base title={c.name} node={c.kind} description={description}>
+  <article style={`--acc:${c.accent}`}>
+    <header class="hero">
+      <div class="wrap grid-hero">
+        <div class="copy">
+          <p class="plate">Chapter · {kindLabel} · {fmtRange(c.start, c.end)}</p>
+          <div class="id">
+            <Medallion name={c.name} logo={c.logo} accent={c.accent} size="lg" />
+          </div>
+          <h1>{c.name}</h1>
+          <p class="title">{c.title}</p>
+          <p class="meta">
+            {[c.sub, c.place, c.employment].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <div class="scene"><ChapterScene scene={c.scene} accent={c.accent} /></div>
+      </div>
+      <div class="scallop" aria-hidden="true"></div>
+    </header>
+
+    <div class="wrap body">
+      {c.roles && c.roles.length > 1 && (
+        <section class="ladder card" aria-labelledby="roles">
+          <h2 id="roles">Promoted {c.roles.length - 1 === 1 ? 'once' : c.roles.length - 1 === 2 ? 'twice' : `${c.roles.length - 1} times`}</h2>
+          <ol>
+            {c.roles.map((r, i) => (
+              <li class:list={{ now: i === 0 }}>
+                <span class="step" aria-hidden="true">{c.roles!.length - i}</span>
+                <div>
+                  <strong>{r.title}</strong>
+                  <span class="muted">{fmtRange(r.start, r.end)}{r.note && ` · ${r.note}`}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <div class="prose story"><Content /></div>
+
+      {c.highlights.length > 0 && (
+        <section aria-labelledby="did">
+          <h2 id="did" class="paint-title">{c.kind === 'education' ? 'What I did there' : 'What I delivered'}</h2>
+          <ul class="tiles">
+            {c.highlights.map((h, i) => (
+              <li class="tile" style={`--c:${cardColours[i % cardColours.length]}`}>{h}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {community.length > 0 && (
+        <section aria-labelledby="beyond">
+          <h2 id="beyond" class="paint-title">Beyond the classroom</h2>
+          <ul class="tiles comm">
+            {community.map((m, i) => (
+              <li class="tile" style={`--c:${cardColours[i % cardColours.length]}`}>
+                <p class="when">{fmtRange(m.data.start, m.data.end)}</p>
+                <strong>{m.data.role}</strong>
+                <span class="org">{m.data.org}</span>
+                <p>{m.data.summary}</p>
+              </li>
+            ))}
+          </ul>
+          <p><a href="/community">All community work →</a></p>
+        </section>
+      )}
+
+      {c.stack.length > 0 && (
+        <section aria-labelledby="stack">
+          <h2 id="stack" class="paint-title">Tools of the trade</h2>
+          <ul class="chips">{c.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+        </section>
+      )}
+
+      <nav class="pager" aria-label="Other chapters">
+        {newer ? <a href={`/journey/${newer.slug}`} class="pg"><span>← Newer</span><strong>{newer.name}</strong></a> : <span></span>}
+        {older ? <a href={`/journey/${older.slug}`} class="pg older"><span>Older →</span><strong>{older.name}</strong></a> : <span></span>}
+      </nav>
+      <p class="all"><a href="/journey">All chapters</a> · <a href={c.kind === 'education' ? '/education' : '/experience'}>{c.kind === 'education' ? 'Education' : 'Experience'}</a></p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 22%, #fff4dc), #fff4dc);
+  }
+  :global(html[data-time='night']) .hero {
+    background: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--acc) 26%, #0b0f2a), #0b0f2a 65%);
+  }
+  .hero .scallop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -22px;
+    z-index: 2;
+  }
+  .grid-hero {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+  }
+  .id {
+    margin: 1rem 0 0.6rem;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 8vw, 5rem);
+    margin-bottom: 0.2rem;
+  }
+  :global(html[data-time='day']) h1 {
+    color: var(--ink);
+    text-shadow: 4px 4px 0 var(--acc);
+  }
+  :global(html[data-time='night']) h1 {
+    text-shadow: 0 0 14px var(--acc), 0 0 40px color-mix(in srgb, var(--acc) 60%, transparent);
+  }
+  .title {
+    margin: 0;
+    font: 800 clamp(1.3rem, 3.4vw, 1.9rem) / 1.1 var(--font-display);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  :global(html[data-time='night']) .title {
+    color: var(--gold);
+  }
+  .meta {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+  }
+  .scene {
+    padding-bottom: 0.6rem;
+  }
+  @media (min-width: 880px) {
+    .grid-hero {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .body {
+    display: grid;
+    gap: clamp(2.2rem, 5vw, 3.2rem);
+    padding-top: clamp(3rem, 7vw, 4.5rem);
+  }
+  .body h2 {
+    font-size: clamp(1.9rem, 4.6vw, 2.6rem);
+  }
+  .story:empty {
+    display: none;
+  }
+  .story :global(p) {
+    font-size: 1.15rem;
+  }
+  .ladder {
+    border-left: 8px solid var(--acc);
+  }
+  .ladder ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .ladder li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+  .ladder li div {
+    display: grid;
+  }
+  .step {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    font: 900 1.3rem var(--font-display);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--bg-sunk);
+    color: var(--ink);
+  }
+  .now .step {
+    background: var(--acc);
+    color: #1b1b3a;
+  }
+  .tiles {
+    list-style: none;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .tile {
+    padding: 1.1rem 1.2rem;
+    border-radius: 16px;
+    background: var(--bg-raised);
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--c);
+  }
+  :global(html[data-time='night']) .tile {
+    border: 1px solid var(--c);
+    background: color-mix(in srgb, var(--c) 9%, #0b0f2a);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  .comm .tile {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .comm strong {
+    font: 850 1.35rem/1.05 var(--font-display);
+    text-transform: uppercase;
+  }
+  .org {
+    font-weight: 650;
+    color: var(--accent-2);
+  }
+  .comm p {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+  }
+  .comm .when {
+    margin: 0;
+    font: 700 0.75rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .pg {
+    display: grid;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg-raised);
+  }
+  .pg span {
+    font: 700 0.8rem var(--font-mono);
+    color: var(--accent);
+  }
+  .pg strong {
+    font: 850 1.3rem/1.1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .older {
+    text-align: right;
+  }
+  .all {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+</style>

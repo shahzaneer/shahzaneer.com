@@ -21,10 +21,9 @@ const companyNotes: Record<string, string> = {
   'i2c Inc.': 'Global digital payments platform · Cloud DevOps Engineer · 2025 – 2026',
 };
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Base title="Work" description="Case studies from Shahzaneer Ahmed's work at Alethia AI and i2c: Kubernetes at scale, PCI DSS hardening, disaster recovery, AI and GPU platforms, DevSecOps. Plus side projects.">
+<Base title="Work" node="work" description="Case studies from Shahzaneer Ahmed's work at Alethia AI and i2c: Kubernetes at scale, PCI DSS hardening, disaster recovery, AI and GPU platforms, DevSecOps. Plus side projects.">
   <PageHead
     eyebrow="Work"
     title="Systems I have built and secured"
@@ -46,7 +45,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   <section class="wrap company" id="projects" aria-labelledby="side">
     <hr class="tile-rule" />
     <div class="co-head">
-      <h2 id="side">Side projects &amp; open source</h2>
+      <h2 id="side">Side projects</h2>
       <p class="muted">Things I build on my own time to explore ideas, mostly around AI agents, security and observability.</p>
     </div>
     {personal.length > 0 && (
@@ -54,20 +53,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
         {personal.map((e) => <li><CaseCard entry={e} /></li>)}
       </ul>
     )}
-    <ul class="projects">
-      {projects.filter((p) => p.data.caseStudy !== 'slackvault').map((p) => (
-        <li class="project">
-          <div>
-            <h3>
-              {p.data.repo ? <a href={p.data.repo} rel="noopener" target="_blank">{p.data.name}</a> : p.data.name}
-              {p.data.status === 'in-progress' && <span class="badge">In progress</span>}
-            </h3>
-            <p>{p.data.summary}</p>
-          </div>
-          <ul class="chips">{p.data.tags.map((t) => <li class="chip">{t}</li>)}</ul>
-        </li>
-      ))}
-    </ul>
+    <p class="to-projects"><a class="btn btn-ghost" href="/projects">See all side projects and open source →</a></p>
   </section>
 </Base>
 
@@ -92,49 +78,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   hr.tile-rule {
     margin-bottom: clamp(2rem, 5vw, 3rem);
   }
-  .projects {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0 0;
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--line);
-  }
-  .project {
-    display: grid;
-    gap: 0.6rem;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .project h3 {
-    font-size: 1.15rem;
-    margin-bottom: 0.25rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .project p {
-    margin: 0;
-    color: var(--ink-soft);
-  }
-  .badge {
-    font: 650 0.72rem/1 var(--font-body);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 0.3rem 0.5rem;
-    border-radius: 999px;
-    background: var(--marigold);
-    color: #1b1305;
-  }
-  @media (min-width: 820px) {
-    .project {
-      grid-template-columns: 1fr 18rem;
-      align-items: center;
-      gap: 2rem;
-    }
-    .project .chips {
-      justify-content: flex-end;
-    }
+  .to-projects {
+    margin-top: 1.5rem;
   }
 </style>

@@ -1,15 +1,27 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Medallion from '../components/Medallion.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import Arcade from '../components/Arcade.astro';
 import { site, stats, certifications } from '../data/site';
+import { experienceChapters } from '../scripts/chapters';
+import { fmtRange } from '../scripts/dates';
 
-const explore = [
-  { href: '/services', title: 'Services', text: 'Cloud, Kubernetes, DevSecOps, AI and LLM security, compliance and cost.' },
-  { href: '/work', title: 'Work', text: 'Case studies from a global payments platform and an AI lab, plus side projects.' },
-  { href: '/journey', title: 'Journey', text: 'From primary school to leading infrastructure, one step at a time.' },
-  { href: '/about', title: 'About', text: 'How I think about infrastructure, and what I am working towards.' },
-  { href: '/writing', title: 'Writing', text: 'Notes on system design, architecture and engineering.' },
-  { href: '/cv', title: 'CV', text: 'Everything on one page, with a PDF to download.' },
+const jobs = await experienceChapters();
+const now = jobs.slice(0, 2);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+
+const signs = [
+  { href: '/experience', title: 'Experience', text: 'Alethia AI, i2c and everything before, newest first.', c: '#ff3d7f' },
+  { href: '/work', title: 'Case studies', text: 'Clusters, certificates, disaster recovery, GPU platforms.', c: '#22e1ff' },
+  { href: '/projects', title: 'Projects', text: 'AgentGuard, SlackVault and other side projects.', c: '#ffb627' },
+  { href: '/certifications', title: 'Certifications', text: 'CKA, AWS Solutions Architect, Terraform. AZ-104 next.', c: '#19c37d' },
+  { href: '/education', title: 'Education', text: 'COMSATS, GCU and the Lahore schools before them.', c: '#9fb6ff' },
+  { href: '/community', title: 'Community', text: 'TEDxCUI, the first AWS club on campus, GDSC, CNCF.', c: '#ff8a1f' },
+  { href: '/courses', title: 'Courses', text: 'AI infrastructure, FinOps, MLOps and more.', c: '#ff3d7f' },
+  { href: '/writing', title: 'Writing', text: 'Notes on system design and architecture.', c: '#22e1ff' },
 ];
 
 const personLd = {
@@ -33,91 +45,291 @@ const personLd = {
 <Base bleed jsonLd={personLd}>
   <Hero />
 
-  <section class="section wrap" aria-labelledby="proof">
-    <h2 id="proof" class="visually-hidden">In numbers</h2>
-    <ul class="stats">
-      {stats.map((s) => (
-        <li><strong>{s.value}</strong><span>{s.label}</span></li>
-      ))}
-    </ul>
+  <section class="proof" aria-labelledby="proof">
+    <div class="scallop flip" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 id="proof" class="visually-hidden">In numbers</h2>
+      <ul class="stats">
+        {stats.map((s) => (
+          <li><strong>{s.value}</strong><span>{s.label}</span></li>
+        ))}
+      </ul>
+    </div>
   </section>
 
-  <section class="wrap explore-wrap" aria-labelledby="explore">
-    <p class="eyebrow">Explore</p>
-    <h2 id="explore">Go as deep as you like</h2>
-    <ul class="explore grid grid-3">
-      {explore.map((e) => (
+  <section class="section wrap" aria-labelledby="now">
+    <p class="plate">Right now</p>
+    <h2 id="now" class="paint-title">Where I work</h2>
+    <div class="grid grid-2 now">
+      {now.map((j) => (
+        <article class="card job" style={`--acc:${j.accent}`}>
+          <div class="job-top">
+            <Medallion name={j.name} logo={j.logo} accent={j.accent} />
+            <div>
+              <p class="when">{fmtRange(j.start, j.end)}</p>
+              <h3>{j.name}</h3>
+              <p class="role">{j.title}</p>
+            </div>
+          </div>
+          <ul>{j.highlights.slice(0, 3).map((h) => <li>{h}</li>)}</ul>
+          <a href={`/journey/${j.slug}`}>Open the {j.name} chapter →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section services" aria-labelledby="svc">
+    <div class="wrap">
+      <p class="plate">Services</p>
+      <h2 id="svc" class="paint-title">What I can do for your team</h2>
+      <ul class="svc-list">
+        {services.map((s) => (
+          <li>
+            <a href={`/services#${s.id}`} class="svc">
+              <ServiceIcon name={s.data.icon} />
+              <strong>{s.data.title}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="svc-cta">
+        <a class="btn btn-primary" href="/contact">Start a project</a>
+        <a class="btn btn-ghost" href="/services">How I can help</a>
+      </div>
+    </div>
+  </section>
+
+  <Arcade />
+
+  <section class="section wrap" aria-labelledby="explore">
+    <p class="plate">Every section, its own place</p>
+    <h2 id="explore" class="paint-title">Go as deep as you like</h2>
+    <ul class="signs">
+      {signs.map((s) => (
         <li>
-          <a class="card tile" href={e.href}>
-            <h3>{e.title} <span aria-hidden="true">→</span></h3>
-            <p>{e.text}</p>
+          <a class="sign" href={s.href} style={`--c:${s.c}`}>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
           </a>
         </li>
       ))}
     </ul>
+    <p class="cv-link"><a href="/cv">Short on time? Everything on one page: the CV →</a></p>
   </section>
 </Base>
 
 <style>
+  /* number plates */
+  .proof {
+    position: relative;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 2.6rem 0 2rem;
+  }
+  :global(html[data-time='night']) .proof {
+    background: #070a1f;
+    border-block: 1px solid #2e355f;
+  }
+  .proof .scallop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
   .stats {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 1rem;
+    gap: 1rem;
   }
   .stats li {
     display: grid;
-    gap: 0.2rem;
-    padding-left: 0.9rem;
-    border-left: 3px solid var(--accent);
+    gap: 0.3rem;
+    align-content: start;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background: #ffb627;
+    color: #1b1b3a;
+    border: 3px solid #1b1b3a;
+    outline: 2px solid #ffb627;
+  }
+  .stats li:nth-child(2n) {
+    background: #fff4dc;
+    outline-color: #fff4dc;
+  }
+  :global(html[data-time='night']) .stats li {
+    background: transparent;
+    color: #fff;
+    border: 2px solid var(--c, #ff3d7f);
+    outline: 0;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c, #ff3d7f) 35%, transparent);
+  }
+  :global(html[data-time='night']) .stats li:nth-child(2n) {
+    --c: #22e1ff;
+  }
+  :global(html[data-time='night']) .stats li:nth-child(3n) {
+    --c: #ffb627;
   }
   .stats strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 5vw, 2.6rem);
-    font-weight: 600;
-    line-height: 1;
+    font: 900 clamp(2.4rem, 6vw, 3.2rem) / 1 var(--font-display);
+  }
+  :global(html[data-time='night']) .stats strong {
+    color: var(--c, #ff3d7f);
+    text-shadow: 0 0 12px currentColor;
   }
   .stats span {
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-    line-height: 1.35;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    font-weight: 600;
   }
-  @media (min-width: 760px) {
+  @media (min-width: 860px) {
     .stats {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
-  .explore {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0 0;
+
+  .now {
+    margin-top: 1.6rem;
   }
-  .tile {
-    display: block;
+  .job {
+    border-top: 8px solid var(--acc);
+  }
+  .job-top {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .when {
+    margin: 0 0 0.2rem;
+    font: 700 0.8rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .job h3 {
+    font-size: clamp(1.8rem, 4.5vw, 2.4rem);
+    margin: 0;
+  }
+  .job .role {
+    margin: 0.2rem 0 0;
+    font-weight: 750;
+    color: var(--accent);
+  }
+  .job ul {
+    padding-left: 1.2rem;
+    margin: 1rem 0;
+  }
+  .job li {
+    margin-bottom: 0.45rem;
+  }
+  .job li::marker {
+    content: '◆  ';
+    color: var(--acc);
+  }
+  .job a {
+    font-weight: 750;
+  }
+
+  .services {
+    background: var(--bg-sunk);
+  }
+  :global(html[data-time='night']) .services {
+    background: linear-gradient(180deg, #0b0f2a, #12052e 50%, #0b0f2a);
+  }
+  .svc-list {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .svc {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     height: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
     text-decoration: none;
     color: var(--ink);
-    transition: transform 0.25s var(--ease), border-color 0.25s;
+    background: var(--bg-raised);
+    border: 2px solid var(--line);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s;
   }
-  .tile:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
+  .svc:hover {
+    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 var(--accent);
   }
-  .tile h3 {
-    margin-bottom: 0.35rem;
+  :global(html[data-time='night']) .svc {
+    border-width: 1px;
   }
-  .tile h3 span {
-    color: var(--accent);
-    display: inline-block;
-    transition: transform 0.25s var(--ease);
+  :global(html[data-time='night']) .svc:hover {
+    box-shadow: 0 0 20px rgb(34 225 255 / 0.3);
+    border-color: var(--accent-2);
   }
-  .tile:hover h3 span {
-    transform: translateX(4px);
+  .svc strong {
+    font: 800 1.2rem/1.1 var(--font-display);
+    text-transform: uppercase;
   }
-  .tile p {
-    margin: 0;
-    color: var(--ink-soft);
+  .svc-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+
+  /* painted signboards */
+  .signs {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+  .sign {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #1b1b3a;
+    background: var(--c);
+    border: 3px solid #1b1b3a;
+    box-shadow: 5px 5px 0 #1b1b3a;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s;
+  }
+  .sign:hover {
+    transform: translate(-2px, -2px) rotate(-1deg);
+    box-shadow: 8px 8px 0 #1b1b3a;
+  }
+  .sign strong {
+    font: 900 1.9rem/1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .sign span {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  :global(html[data-time='night']) .sign {
+    background: transparent;
+    color: #fff;
+    border: 2px solid var(--c);
+    box-shadow: 0 0 0 1px var(--c), 0 0 22px color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  :global(html[data-time='night']) .sign strong {
+    color: var(--c);
+    text-shadow: 0 0 12px var(--c);
+  }
+  :global(html[data-time='night']) .sign:hover {
+    box-shadow: 0 0 0 1px var(--c), 0 0 34px color-mix(in srgb, var(--c) 55%, transparent);
+  }
+  .cv-link {
+    margin-top: 1.6rem;
+    font-weight: 700;
   }
 </style>

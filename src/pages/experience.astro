@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Medallion from '../components/Medallion.astro';
+import { experienceChapters } from '../scripts/chapters';
+import { fmtRange } from '../scripts/dates';
+
+const jobs = await experienceChapters();
+---
+
+<Base
+  title="Experience"
+  node="experience"
+  description="Shahzaneer Ahmed's experience, newest first: Lead Cloud & AI Infrastructure Engineer at Alethia AI, Cloud DevOps Engineer at i2c, plus contracts, teaching and internships."
+>
+  <PageHead
+    eyebrow="Experience · newest first"
+    title="Where I've built and run platforms"
+    lede="From leading an AI lab's cloud to running payment infrastructure at scale. Open any chapter for the full story."
+  />
+
+  <ol class="wrap jobs">
+    {jobs.map((j, i) => (
+      <li class:list={['job', { lead: i < 2 }]} style={`--acc:${j.accent}`}>
+        <article class="card">
+          <div class="top">
+            <Medallion name={j.name} logo={j.logo} accent={j.accent} size={i < 2 ? 'md' : 'sm'} />
+            <div class="id">
+              <p class="when">{fmtRange(j.start, j.end)}{j.employment && ` · ${j.employment}`}</p>
+              <h2>{j.name}</h2>
+              <p class="title">{j.title}</p>
+              {j.sub && <p class="sub">{j.sub}</p>}
+            </div>
+          </div>
+
+          {j.roles && j.roles.length > 1 && (
+            <ol class="ladder" aria-label="Roles, newest first">
+              {j.roles.map((r) => (
+                <li><strong>{r.title}</strong> <span>{fmtRange(r.start, r.end)}</span></li>
+              ))}
+            </ol>
+          )}
+
+          <ul class="hl">
+            {j.highlights.slice(0, i < 2 ? 4 : 2).map((h) => <li>{h}</li>)}
+          </ul>
+          <a class="open" href={`/journey/${j.slug}`}>Open the {j.name} chapter <span aria-hidden="true">→</span></a>
+        </article>
+      </li>
+    ))}
+  </ol>
+
+  <section class="wrap more">
+    <p>Looking for the outcomes rather than the timeline? Read the <a href="/work">case studies</a>, or grab the <a href="/cv">one-page CV</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .jobs {
+    list-style: none;
+    margin: 0 auto;
+    display: grid;
+    gap: 1.6rem;
+  }
+  .job .card {
+    border-left: 8px solid var(--acc);
+  }
+  .top {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+  }
+  .id {
+    min-width: 0;
+  }
+  .when {
+    margin: 0 0 0.25rem;
+    font: 700 0.8rem var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 5vw, 2.8rem);
+    margin: 0;
+  }
+  .lead h2 {
+    font-size: clamp(2.2rem, 6vw, 3.3rem);
+  }
+  .title {
+    margin: 0.2rem 0 0;
+    font-weight: 750;
+    color: var(--accent);
+  }
+  .sub {
+    margin: 0.1rem 0 0;
+    color: var(--ink-faint);
+    font-size: 0.95rem;
+  }
+  .ladder {
+    list-style: none;
+    margin: 1.1rem 0 0;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--bg-sunk);
+    display: grid;
+    gap: 0.3rem;
+  }
+  .ladder li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+  .ladder li:first-child strong::before {
+    content: '▲ ';
+    color: var(--accent-3);
+  }
+  .ladder span {
+    color: var(--ink-faint);
+    font-size: 0.9rem;
+  }
+  .hl {
+    margin: 1rem 0 0.8rem;
+    padding-left: 1.2rem;
+  }
+  .hl li {
+    margin-bottom: 0.45rem;
+  }
+  .hl li::marker {
+    content: '◆  ';
+    color: var(--acc);
+  }
+  .open {
+    font-weight: 750;
+  }
+  .more {
+    margin-top: 2rem;
+    color: var(--ink-soft);
+  }
+</style>

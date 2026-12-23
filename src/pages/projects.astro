@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const colours = ['#ff3d7f', '#22e1ff', '#ffb627', '#19c37d'];
+---
+
+<Base
+  title="Projects"
+  node="work"
+  description="Side projects and open source by Shahzaneer Ahmed: AgentGuard (a security gateway for AI agents), SlackVault, Kubernetes observability, SRE troubleshooting guides and more."
+>
+  <PageHead
+    eyebrow="Projects · side projects & open source"
+    title="Built on my own time"
+    lede="Where I explore ideas before anyone asks: AI agent security, observability, automation and guides for on-call engineers. My main work is on Experience and in the case studies."
+  />
+
+  <section class="wrap">
+    <ul class="projects">
+      {projects.map((p, i) => (
+        <li class="project card" style={`--c:${colours[i % colours.length]}`}>
+          <div class="top">
+            <h2>{p.data.name}</h2>
+            {p.data.status === 'in-progress' && <span class="plate">In progress</span>}
+          </div>
+          <p>{p.data.summary}</p>
+          <ul class="chips">{p.data.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+          <p class="links">
+            {p.data.caseStudy && <a href={`/work/${p.data.caseStudy}`}>Read the case study →</a>}
+            {p.data.repo && <a href={p.data.repo} rel="noopener" target="_blank">Code on GitHub ↗</a>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.3rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    border-top: 7px solid var(--c);
+  }
+  :global(html[data-time='night']) .project:hover {
+    box-shadow: 0 0 0 1px var(--c), 0 0 28px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    margin: 0;
+  }
+  .project p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .links {
+    margin-top: auto !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    font-weight: 700;
+  }
+</style>

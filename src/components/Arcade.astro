@@ -1,0 +1,205 @@
+---
+/** Home page arcade: two 30-second games. The games load only when someone presses Play. */
+const games = [
+  {
+    id: 'firewall',
+    icon: '🛡️',
+    title: 'Block the attack',
+    text: 'Attacks race toward the gate. Tap the red ones to block them, and let real users through.',
+    lesson: 'Security that stops attacks without stopping the business.',
+  },
+  {
+    id: 'kites',
+    icon: '🪁',
+    title: 'Self-healing kites',
+    text: 'Three kites, like three replicas. Cut the rival kites before they cut yours. Lose one and watch it come back.',
+    lesson: 'Kubernetes keeps what you declare running.',
+  },
+];
+---
+
+<section class="arcade section" aria-labelledby="arcade-title" data-no-print>
+  <div class="wrap">
+    <p class="plate">Arcade · 30 seconds each</p>
+    <h2 id="arcade-title" class="paint-title">Play while you're here</h2>
+    <p class="lede">Two tiny games about the work I do. Press <kbd>`</kbd> any time for a hidden terminal.</p>
+    <div class="grid grid-2 games">
+      {games.map((g) => (
+        <article class="game card" data-game={g.id}>
+          <header>
+            <h3><span aria-hidden="true">{g.icon}</span> {g.title}</h3>
+            <p>{g.text}</p>
+          </header>
+          <div class="stage">
+            <canvas tabindex="0" aria-label={`${g.title} game area. Press Space or Enter to act.`} data-canvas></canvas>
+            <div class="cover" data-cover>
+              <p class="lesson">{g.lesson}</p>
+              <button type="button" class="btn btn-primary" data-play>Play</button>
+              <p class="nojs">This game needs JavaScript.</p>
+            </div>
+            <div class="over" data-over hidden>
+              <p class="over-title" data-over-title></p>
+              <p class="over-text" data-over-text></p>
+              <div class="over-actions">
+                <button type="button" class="btn btn-ghost" data-again>Play again</button>
+                <a class="btn btn-primary" href="/contact">Let's talk</a>
+              </div>
+            </div>
+          </div>
+          <p class="score" data-score aria-live="polite"></p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .games {
+    margin-top: 1.6rem;
+  }
+  kbd {
+    font: 700 0.9em var(--font-mono);
+    padding: 0 0.35rem;
+    border: 1.5px solid currentColor;
+    border-radius: 5px;
+  }
+  .game {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .game h3 {
+    margin-bottom: 0.3rem;
+  }
+  .game header p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .stage {
+    position: relative;
+    height: 280px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #7fd3ff, #fff4dc);
+    border: 2px solid var(--line);
+  }
+  [data-game='firewall'] .stage {
+    background: radial-gradient(ellipse at 15% 50%, #dfe6ff, #fff4dc 70%);
+  }
+  :global(html[data-time='night']) .stage {
+    background: radial-gradient(ellipse at 20% 50%, #1a2a5c, #0b0f2a 70%);
+    border-color: #2e355f;
+  }
+  :global(html[data-time='night']) [data-game='kites'] .stage {
+    background: linear-gradient(180deg, #12052e, #2a0f52 70%, #0b0f2a);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .cover,
+  .over {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    text-align: center;
+    background: rgb(255 244 220 / 0.82);
+    backdrop-filter: blur(2px);
+  }
+  :global(html[data-time='night']) .cover,
+  :global(html[data-time='night']) .over {
+    background: rgb(11 15 42 / 0.82);
+  }
+  .cover[hidden],
+  .over[hidden] {
+    display: none;
+  }
+  .lesson {
+    margin: 0;
+    font: 800 1.35rem/1.1 var(--font-display);
+    text-transform: uppercase;
+    max-width: 22ch;
+  }
+  .nojs {
+    display: none;
+    margin: 0;
+    color: var(--ink-faint);
+  }
+  :global(html:not([data-js='on'])) .nojs {
+    display: block;
+  }
+  :global(html:not([data-js='on'])) [data-play] {
+    display: none;
+  }
+  .over-title {
+    margin: 0;
+    font: 850 1.6rem/1.05 var(--font-display);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .over-text {
+    margin: 0;
+    max-width: 34rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .over-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+  }
+  .score {
+    margin: 0;
+    min-height: 1.5em;
+    font: 700 0.85rem var(--font-mono);
+    color: var(--accent-3);
+  }
+  @media (max-width: 600px) {
+    .stage {
+      height: 300px;
+    }
+    .over-text {
+      font-size: 0.88rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-game]').forEach((root) => {
+    const id = root.dataset.game!;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const cover = root.querySelector<HTMLElement>('[data-cover]')!;
+    const over = root.querySelector<HTMLElement>('[data-over]')!;
+    const score = root.querySelector<HTMLElement>('[data-score]')!;
+    let stop: (() => void) | null = null;
+
+    const start = async () => {
+      const g = await import('../scripts/games');
+      stop?.();
+      cover.hidden = true;
+      over.hidden = true;
+      canvas.focus({ preventScroll: true });
+      const ui = {
+        score: (t: string) => (score.textContent = t),
+        end: (title: string, text: string) => {
+          root.querySelector('[data-over-title]')!.textContent = title;
+          root.querySelector('[data-over-text]')!.textContent = text;
+          over.hidden = false;
+          root.querySelector<HTMLButtonElement>('[data-again]')?.focus({ preventScroll: true });
+        },
+      };
+      stop = id === 'firewall' ? g.startFirewall(canvas, ui) : g.startKites(canvas, ui);
+    };
+    root.querySelector('[data-play]')?.addEventListener('click', start);
+    root.querySelector('[data-again]')?.addEventListener('click', start);
+  });
+</script>

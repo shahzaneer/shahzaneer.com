@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { certifications, studying } from '../data/site';
+import { fmtMonth, monthKey } from '../scripts/dates';
+
+const paint: Record<string, [string, string]> = {
+  'AWS SAA': ['#ff9900', '#b35f00'],
+  Terraform: ['#844fba', '#4c2a75'],
+  CKA: ['#326ce5', '#1a3f8f'],
+};
+const certs = [...certifications].sort((a, b) => monthKey(b.date) - monthKey(a.date));
+---
+
+<Base
+  title="Certifications"
+  node="certifications"
+  description="Shahzaneer Ahmed's certifications: AWS Certified Solutions Architect – Associate, HashiCorp Terraform Associate and Certified Kubernetes Administrator (CKA). Studying for Azure AZ-104."
+>
+  <PageHead
+    eyebrow="Certifications · newest first"
+    title="The badge wall"
+    lede="Proctored industry exams, earned while working full time. Course certificates live on their own page."
+  />
+
+  <section class="wrap">
+    <ul class="wall">
+      {certs.map((c) => {
+        const [a, b] = paint[c.short] ?? ['#ff3d7f', '#8a1f45'];
+        return (
+          <li>
+            <div class="badge" style={`--a:${a};--b:${b}`}>
+              <span class="short">{c.short}</span>
+              <span class="issuer">{c.issuer}</span>
+            </div>
+            <h2>{c.name}</h2>
+            <p class="meta">Earned {fmtMonth(c.date)}{c.credentialId && <> · Credential {c.credentialId}</>}</p>
+          </li>
+        );
+      })}
+      {studying.map((s) => (
+        <li class="next">
+          <div class="badge pending">
+            <span class="short">{s.replace(/.*\((.*)\).*/, '$1')}</span>
+            <span class="issuer">in progress</span>
+          </div>
+          <h2>{s}</h2>
+          <p class="meta">Studying now</p>
+        </li>
+      ))}
+    </ul>
+    <p class="more">Also see: <a href="/courses">Courses and course certificates</a> · <a href="/cv">CV</a></p>
+  </section>
+</Base>
+
+<style>
+  .wall {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .wall li {
+    text-align: center;
+  }
+  .badge {
+    width: min(100%, 13rem);
+    aspect-ratio: 1;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-content: center;
+    gap: 0.35rem;
+    color: #fff;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: linear-gradient(160deg, var(--a), var(--b));
+    transition: transform 0.4s var(--ease);
+  }
+  .wall li:hover .badge {
+    transform: rotate(-6deg) scale(1.04);
+  }
+  :global(html[data-time='night']) .badge {
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--a) 60%, transparent));
+  }
+  .short {
+    font: 900 clamp(2rem, 6vw, 2.7rem) / 1 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .issuer {
+    font: 700 0.78rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+  .pending {
+    background: repeating-linear-gradient(45deg, var(--bg-sunk) 0 12px, var(--bg-raised) 12px 24px);
+    color: var(--accent-2);
+    border: 3px dashed var(--accent-2);
+  }
+  h2 {
+    font-size: 1.45rem;
+    margin: 0 0 0.3rem;
+    text-wrap: balance;
+  }
+  .meta {
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: 0.92rem;
+  }
+  .more {
+    margin-top: 2.5rem;
+    color: var(--ink-soft);
+  }
+</style>

@@ -19,6 +19,9 @@ highlights:
   - "Built observability with Prometheus, Grafana and Loki."
   - "Delivered the infrastructure behind the Academy and Nadi product launches, and presented the platform to the Prime Minister of Malaysia."
 stack: [AWS, GCP, EKS, Terraform, GitHub Actions, RunPod, Modal, Vast.ai, Semgrep, Trivy, Prometheus, Grafana, Loki]
+logo: /brands/alethia.svg
+accent: '#22e1ff'
+scene: gpu
 ---
 
 Alethia AI builds generative AI, blockchain, digital-twin and real-time agentic AI products for education, finance and creative work. I own the platform end to end: cloud and GPU infrastructure, delivery, security and cost.

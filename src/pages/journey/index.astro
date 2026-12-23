@@ -1,0 +1,142 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Medallion from '../../components/Medallion.astro';
+import { allChapters } from '../../scripts/chapters';
+import { aspirations } from '../../data/site';
+import { year } from '../../scripts/dates';
+
+const chapters = await allChapters();
+---
+
+<Base
+  title="Journey"
+  node="education"
+  description="Shahzaneer Ahmed's journey, newest first: Alethia AI, i2c, teaching and contracts, COMSATS University Islamabad, Government College University Lahore and school in Lahore. Every chapter has its own page."
+>
+  <PageHead
+    eyebrow="Journey · newest first"
+    title="Every chapter has a page"
+    lede="Start with today and scroll back to where it began. Tap any stop for its own story."
+  />
+
+  <section class="wrap road" aria-label="Chapters">
+    <div class="card next">
+      <p class="plate">Next stop</p>
+      <p class="goal">{aspirations.goal}</p>
+      <ul>{aspirations.focus.map((f) => <li>{f}</li>)}</ul>
+      <a class="btn btn-primary" href="/contact">Build it with me</a>
+    </div>
+
+    <ol class="stops">
+      {chapters.map((c) => (
+        <li style={`--acc:${c.accent}`}>
+          <a href={`/journey/${c.slug}`} class="stop">
+            <span class="yr">{year(c.end) === year(c.start) ? year(c.end) : `${year(c.start)} – ${year(c.end)}`}</span>
+            <Medallion name={c.name} logo={c.logo} accent={c.accent} size="sm" />
+            <span class="txt">
+              <span class="kind">{c.kind === 'education' ? 'Study' : c.jobKind === 'teaching' ? 'Teaching' : 'Work'}</span>
+              <strong>{c.name}</strong>
+              <span class="t">{c.title}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .next {
+    margin-bottom: 2rem;
+    border-left: 8px solid var(--accent-3);
+  }
+  .goal {
+    font: 850 clamp(1.6rem, 4vw, 2.2rem) / 1.05 var(--font-display);
+    text-transform: uppercase;
+    margin: 0.8rem 0 0.6rem;
+  }
+  .next ul {
+    margin: 0 0 1.2rem;
+    padding-left: 1.2rem;
+    color: var(--ink-soft);
+  }
+  .stops {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.1rem;
+    border-left: 4px dashed var(--accent);
+    display: grid;
+    gap: 0.9rem;
+  }
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'yr yr yr' 'm txt arrow';
+    align-items: center;
+    gap: 0.3rem 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg-raised);
+    border: 2px solid var(--line);
+    box-shadow: var(--card-shadow);
+    transition: transform 0.25s var(--ease);
+  }
+  .stop::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.1rem - 12px);
+    top: 1.4rem;
+    width: 16px;
+    height: 16px;
+    transform: rotate(45deg);
+    background: var(--acc);
+    border: 2px solid var(--ink);
+  }
+  :global(html[data-time='night']) .stop {
+    border-width: 1px;
+  }
+  :global(html[data-time='night']) .stop:hover {
+    box-shadow: 0 0 0 1px var(--acc), 0 0 24px color-mix(in srgb, var(--acc) 40%, transparent);
+  }
+  .stop:hover {
+    transform: translateX(4px);
+  }
+  .yr {
+    grid-area: yr;
+    font: 800 0.8rem var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .stop :global(.medal) {
+    grid-area: m;
+  }
+  .txt {
+    grid-area: txt;
+    display: grid;
+    min-width: 0;
+  }
+  .kind {
+    font: 700 0.7rem var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .txt strong {
+    font: 850 clamp(1.4rem, 3.6vw, 1.8rem) / 1.05 var(--font-display);
+    text-transform: uppercase;
+  }
+  .t {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .arrow {
+    grid-area: arrow;
+    font-size: 1.4rem;
+    color: var(--acc);
+  }
+</style>

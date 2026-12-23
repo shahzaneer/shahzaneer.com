@@ -1,0 +1,236 @@
+---
+/**
+ * One illustration per chapter. Truck-art fills by day, neon outlines by night.
+ * Shapes use three paint classes: .a (chapter accent), .b (marigold), .c (cyan/blue).
+ */
+interface Props {
+  scene: 'margalla' | 'clocktower' | 'cathedral' | 'school' | 'cluster' | 'gpu' | 'classroom' | 'code';
+  accent?: string;
+}
+const { scene, accent = '#ff3d7f' } = Astro.props;
+const spokes = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+  return [Math.cos(a), Math.sin(a)];
+});
+---
+
+<svg class="cs" viewBox="0 0 600 320" style={`--acc:${accent}`} aria-hidden="true" focusable="false">
+  <defs>
+    <filter id={`glow-${scene}`} x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"></feGaussianBlur>
+      <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+  </defs>
+  <g class="art" style={`--glow:url(#glow-${scene})`}>
+    {scene === 'margalla' && (
+      <>
+        <path class="hill1" d="M0 190 Q90 110 200 150 T420 120 T600 140 L600 320 L0 320Z" />
+        <path class="hill2" d="M0 230 Q120 190 260 215 T600 200 L600 320 L0 320Z" />
+        <g transform="translate(410 96)"><path class="c" d="M18 64 L50 20 L82 64Z M6 64 L6 8 L10 0 L14 8 L14 64Z M86 64 L86 8 L90 0 L94 8 L94 64Z" /></g>
+        <path class="a" d="M70 300 L70 200 L330 200 L330 300 Z M50 200 L200 150 L350 200 Z" />
+        <path class="cut" d="M100 300 L100 250 Q120 228 140 250 L140 300 M170 300 L170 250 Q190 228 210 250 L210 300 M240 300 L240 250 Q260 228 280 250 L280 300" />
+        <circle class="b" cx="200" cy="182" r="12" />
+      </>
+    )}
+    {scene === 'clocktower' && (
+      <>
+        <path class="a" d="M60 300 L60 190 L210 190 L210 300 Z M390 300 L390 190 L540 190 L540 300 Z" />
+        <path class="cut" d="M80 300 L80 240 Q100 215 120 240 L120 300 M150 300 L150 240 Q170 215 190 240 L190 300 M410 300 L410 240 Q430 215 450 240 L450 300 M480 300 L480 240 Q500 215 520 240 L520 300" />
+        <path class="b" d="M300 18 L262 110 L338 110 Z M264 110 L336 110 L336 300 L264 300 Z" />
+        <circle class="face" cx="300" cy="150" r="22" />
+        <path class="hand" d="M300 150 L300 136 M300 150 L311 156" />
+        <path class="cut" d="M285 300 L285 262 Q300 244 315 262 L315 300" />
+      </>
+    )}
+    {scene === 'cathedral' && (
+      <>
+        <path class="c" d="M160 300 L160 160 L440 160 L440 300 Z" />
+        <path class="a" d="M150 300 L150 90 L175 40 L200 90 L200 300 Z M400 300 L400 90 L425 40 L450 90 L450 300 Z" />
+        <path class="b" d="M240 160 L300 96 L360 160 Z" />
+        <circle class="face" cx="300" cy="200" r="26" />
+        <path class="hand" d="M300 174 L300 226 M274 200 L326 200 M282 182 L318 218 M318 182 L282 218" />
+        <path class="cut" d="M280 300 L280 258 Q300 236 320 258 L320 300" />
+      </>
+    )}
+    {scene === 'school' && (
+      <>
+        <path class="c" d="M120 300 L120 170 L480 170 L480 300 Z" />
+        <path class="a" d="M100 170 L300 90 L500 170 Z" />
+        <path class="hand" d="M300 90 L300 30" />
+        <path class="b" d="M300 30 L350 44 L300 58 Z" />
+        <path class="cut" d="M160 210 h50 v40 h-50Z M390 210 h50 v40 h-50Z M275 300 L275 230 h50 v70" />
+        <path class="b" d="M40 300 l0 -40 l36 -6 l36 6 l0 40 l-36 -6 Z" />
+        <path class="hand" d="M76 254 L76 294" />
+      </>
+    )}
+    {scene === 'cluster' && (
+      <>
+        <path class="c" d="M40 300 L40 120 L130 120 L130 300 Z M150 300 L150 150 L240 150 L240 300 Z" />
+        <path class="hand" d="M52 146 H118 M52 172 H118 M52 198 H118 M52 224 H118 M52 250 H118 M162 176 H228 M162 202 H228 M162 228 H228 M162 254 H228" />
+        <g transform="translate(390 120)">
+          <g class="helm">
+            <circle class="ring" r="62" />
+            <circle class="hub" r="12" />
+            {spokes.map(([x, y]) => <path class="hand" d={`M${x * 12} ${y * 12} L${x * 54} ${y * 54}`} />)}
+          </g>
+        </g>
+        <g transform="translate(330 230) rotate(-8)">
+          <rect class="a" x="0" y="0" width="150" height="90" rx="12" />
+          <rect class="b" x="18" y="22" width="30" height="22" rx="4" />
+          <path class="hand" d="M18 66 H130" />
+        </g>
+        <path class="b" d="M540 70 l26 10 v24 q0 22 -26 34 q-26 -12 -26 -34 v-24z" />
+      </>
+    )}
+    {scene === 'gpu' && (
+      <>
+        <rect class="a" x="160" y="110" width="280" height="150" rx="14" />
+        <rect class="c" x="230" y="145" width="140" height="80" rx="8" />
+        <path class="hand" d="M180 110 v-22 M210 110 v-22 M240 110 v-22 M270 110 v-22 M300 110 v-22 M330 110 v-22 M360 110 v-22 M390 110 v-22 M420 110 v-22 M180 260 v22 M210 260 v22 M240 260 v22 M270 260 v22 M300 260 v22 M330 260 v22 M360 260 v22 M390 260 v22 M420 260 v22" />
+        <path class="cloud b" d="M470 90 q-34 0 -32 -26 q2 -22 28 -20 q6 -30 40 -30 q30 0 40 24 q30 -4 32 22 q0 30 -30 30 Z" />
+        <g class="nodes">
+          <circle class="b" cx="60" cy="80" r="12" /><circle class="b" cx="90" cy="170" r="12" /><circle class="b" cx="50" cy="250" r="12" />
+          <path class="hand" d="M72 80 L160 150 M102 170 L160 180 M62 250 L160 220" />
+        </g>
+        <text x="300" y="194" text-anchor="middle" class="label">GPU</text>
+      </>
+    )}
+    {scene === 'classroom' && (
+      <>
+        <rect class="c" x="110" y="40" width="380" height="170" rx="10" />
+        <path class="hand" d="M150 90 h70 v40 h-70z M280 90 h70 v40 h-70z M220 110 h60 M380 110 h70 M315 130 v30 h-80" />
+        <path class="b" d="M60 300 h120 v-30 h-120z M240 300 h120 v-30 h-120z M420 300 h120 v-30 h-120z" />
+        <circle class="a" cx="120" cy="250" r="16" /><circle class="a" cx="300" cy="250" r="16" /><circle class="a" cx="480" cy="250" r="16" />
+      </>
+    )}
+    {scene === 'code' && (
+      <>
+        <rect class="c" x="140" y="50" width="320" height="200" rx="14" />
+        <path class="b" d="M100 250 h400 l30 40 h-460 z" />
+        <path class="hand big" d="M250 110 l-40 40 l40 40 M350 110 l40 40 l-40 40 M315 100 l-30 100" />
+        <g class="boxes">
+          <rect class="a" x="490" y="110" width="44" height="34" rx="4" />
+          <rect class="a" x="538" y="110" width="44" height="34" rx="4" />
+          <rect class="a" x="514" y="72" width="44" height="34" rx="4" />
+        </g>
+      </>
+    )}
+    <path class="ground" d="M0 300 L600 300" />
+  </g>
+</svg>
+
+<style>
+  .cs {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .art * {
+    stroke: #1b1b3a;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .a {
+    fill: var(--acc);
+  }
+  .b {
+    fill: #ffb703;
+  }
+  .c {
+    fill: #fffaf0;
+  }
+  .hill1 {
+    fill: #8fc79a;
+  }
+  .hill2 {
+    fill: #5fae76;
+  }
+  .cut {
+    fill: #1b1b3a;
+  }
+  .face {
+    fill: #fff;
+  }
+  .hand {
+    fill: none;
+  }
+  .big {
+    stroke-width: 8;
+    stroke: var(--acc);
+  }
+  .ring {
+    fill: #1c3fd1;
+  }
+  .hub {
+    fill: #fff;
+  }
+  .helm .hand {
+    stroke: #fff;
+    stroke-width: 7;
+  }
+  .label {
+    fill: #1b1b3a;
+    stroke: none;
+    font: 900 34px var(--font-display);
+  }
+  .ground {
+    stroke-width: 4;
+  }
+
+  :global(html[data-time='night']) .art * {
+    fill: none;
+    stroke-width: 3;
+    filter: var(--glow);
+  }
+  :global(html[data-time='night']) .a {
+    stroke: var(--acc);
+  }
+  :global(html[data-time='night']) .b {
+    stroke: #ffb627;
+  }
+  :global(html[data-time='night']) .c,
+  :global(html[data-time='night']) .face,
+  :global(html[data-time='night']) .ring {
+    stroke: #22e1ff;
+  }
+  :global(html[data-time='night']) .hill1 {
+    stroke: #2e355f;
+    filter: none;
+  }
+  :global(html[data-time='night']) .hill2 {
+    stroke: #19c37d;
+    filter: none;
+    opacity: 0.6;
+  }
+  :global(html[data-time='night']) .cut,
+  :global(html[data-time='night']) .hand,
+  :global(html[data-time='night']) .hub {
+    stroke: #c9cbe8;
+    filter: none;
+  }
+  :global(html[data-time='night']) .helm .hand {
+    stroke: #22e1ff;
+  }
+  :global(html[data-time='night']) .big {
+    stroke: var(--acc);
+    stroke-width: 7;
+  }
+  :global(html[data-time='night']) .label {
+    fill: #22e1ff;
+    stroke: none;
+  }
+  :global(html[data-time='night']) .ground {
+    stroke: #ff3d7f;
+  }
+  .helm {
+    animation: spin 24s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

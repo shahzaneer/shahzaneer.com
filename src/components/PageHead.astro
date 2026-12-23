@@ -7,20 +7,29 @@ interface Props {
 const { eyebrow, title, lede } = Astro.props;
 ---
 
-<header class="page-head wrap">
-  <p class="eyebrow">{eyebrow}</p>
-  <h1>{title}</h1>
-  {lede && <p class="lede">{lede}</p>}
-  <slot />
+<header class="page-head">
+  <div class="wrap">
+    <p class="plate">{eyebrow}</p>
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  <hr class="tile-rule" />
 </header>
 
 <style>
   .page-head {
-    padding-top: clamp(2.5rem, 7vw, 5rem);
-    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    padding-top: clamp(3rem, 8vw, 5.5rem);
+    margin-bottom: clamp(1.8rem, 4vw, 2.8rem);
+  }
+  .page-head .wrap {
+    padding-bottom: clamp(1.5rem, 4vw, 2.4rem);
+  }
+  .plate {
+    margin-bottom: 1rem;
   }
   h1 {
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
-    max-width: 18ch;
+    font-size: clamp(2.6rem, 7.5vw, 4.8rem);
+    max-width: 16ch;
   }
 </style>

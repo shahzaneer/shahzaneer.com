@@ -27,6 +27,9 @@ highlights:
   - "Built a centralised ELK logging stack from scratch; set up Prometheus and Grafana SLO tracking and alerting."
   - "Delivered L1/L2 incident response for 27+ scrum teams, watching 300+ batch processes, 200+ applications and 100+ web services on RHEL."
 stack: [Kubernetes, OpenShift, ArgoCD, Helm, Kustomize, Vault, External Secrets, TeamCity, SonarQube, Trivy, Ansible, ELK, Prometheus, Grafana, RHEL]
+logo: /brands/i2c.svg
+accent: '#ff8a1f'
+scene: cluster
 ---
 
 i2c runs credit, debit and prepaid card programmes for banks and fintechs worldwide. I started on the SRE and release team, moved into the core platform team, and finished as the owner of its DevOps ecosystem.

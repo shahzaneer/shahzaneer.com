@@ -9,4 +9,7 @@ roles:
 highlights:
   - "Trained 20+ fellows in Flutter, Firebase and app architecture."
   - "Designed the beginner-to-advanced curriculum and guided 5+ projects."
+logo: /brands/bytewise.webp
+accent: '#ff3d55'
+scene: classroom
 ---

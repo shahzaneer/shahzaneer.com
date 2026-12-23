@@ -1,0 +1,277 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { fmtRange, monthKey } from '../scripts/dates';
+
+const all = (await getCollection('community')).sort(
+  (a, b) => monthKey(b.data.end) - monthKey(a.data.end) || monthKey(b.data.start) - monthKey(a.data.start),
+);
+const get = (id: string) => all.find((c) => c.id === id)!;
+
+/** The big stories. Words are drawn from the entries themselves. */
+const stories = [
+  {
+    key: 'tedx',
+    colour: '#e62b1e',
+    kicker: 'Two editions',
+    title: 'TEDxCUI',
+    lines: [get('tedxcui-founder').data.summary, get('tedxcui-mentor').data.summary],
+    roles: ['Founder & Organiser, 1st edition', 'Team Mentor, 2nd edition'],
+    link: get('tedxcui-founder').data.link,
+  },
+  {
+    key: 'aws',
+    colour: '#ff9900',
+    kicker: 'A first for the university',
+    title: 'AWS Learning Club',
+    lines: [get('aws-learning-club').data.summary],
+    roles: ['Founding Mentor, COMSATS'],
+  },
+  {
+    key: 'gdsc',
+    colour: '#4285f4',
+    kicker: 'Best computing club',
+    title: 'Google Developer Student Clubs',
+    lines: [get('gdsc-lead').data.summary],
+    roles: ['Campus Lead, COMSATS'],
+  },
+  {
+    key: 'cncf',
+    colour: '#19c37d',
+    kicker: 'Cloud native, in Lahore',
+    title: 'Cloud Native Security Lahore',
+    lines: [get('cncf-cns-lahore').data.summary],
+    roles: ['Core Team, Outreach (CNCF)'],
+  },
+];
+---
+
+<Base
+  title="Community"
+  node="community"
+  description="Community work by Shahzaneer Ahmed: founder of TEDxCUI, founding mentor of COMSATS' first AWS Learning Club, Google Developer Student Clubs Campus Lead, and CNCF Cloud Native Security Lahore."
+>
+  <PageHead
+    eyebrow="Community · newest first"
+    title="Bringing people along"
+    lede="None of this was a job. Stages, clubs and meetups I built or helped run, because good engineers are made in good communities."
+  />
+
+  <section class="wrap posters" aria-label="Highlights">
+    {stories.map((s) => (
+      <article class:list={['poster', s.key]} style={`--c:${s.colour}`}>
+        <div class="art" aria-hidden="true">
+          {s.key === 'tedx' && (
+            <svg viewBox="0 0 200 160">
+              <path class="beam" d="M60 0 L20 150 L100 150Z M140 0 L100 150 L180 150Z" />
+              <ellipse class="stage" cx="100" cy="148" rx="90" ry="10" />
+              <text x="100" y="112" text-anchor="middle" class="big">x2</text>
+            </svg>
+          )}
+          {s.key === 'aws' && (
+            <svg viewBox="0 0 200 160">
+              <path class="cloud" d="M52 120 Q14 120 16 92 Q18 66 48 68 Q52 32 92 30 Q126 28 138 56 Q154 44 172 54 Q190 64 186 84 Q206 90 202 106 Q198 120 178 120 Z" />
+              <path class="up" d="M100 108 L100 64 M84 80 L100 64 L116 80" />
+            </svg>
+          )}
+          {s.key === 'gdsc' && (
+            <svg viewBox="0 0 200 160">
+              <path class="brk" d="M70 40 L30 80 L70 120 M130 40 L170 80 L130 120" />
+              <circle class="dot" cx="100" cy="80" r="10" />
+            </svg>
+          )}
+          {s.key === 'cncf' && (
+            <svg viewBox="-80 -80 160 160">
+              <circle class="ring" r="52" />
+              {Array.from({ length: 7 }, (_, k) => {
+                const a = (k / 7) * Math.PI * 2 - Math.PI / 2;
+                return <path class="spoke" d={`M${Math.cos(a) * 14} ${Math.sin(a) * 14} L${Math.cos(a) * 66} ${Math.sin(a) * 66}`} />;
+              })}
+              <circle class="hub" r="14" />
+            </svg>
+          )}
+        </div>
+        <div class="copy">
+          <p class="kicker">{s.kicker}</p>
+          <h2>{s.title}</h2>
+          <ul class="roles">{s.roles.map((r) => <li>{r}</li>)}</ul>
+          {s.lines.map((l) => <p>{l}</p>)}
+          {s.link && <a href={s.link} rel="noopener" target="_blank">See the event on ted.com ↗</a>}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="wrap everything" aria-labelledby="all-roles">
+    <h2 id="all-roles" class="paint-title">Every role, newest first</h2>
+    <ol class="list">
+      {all.map((c) => (
+        <li>
+          <p class="when">{fmtRange(c.data.start, c.data.end)}</p>
+          <div>
+            <h3>{c.data.role} <span>· {c.data.org}</span></h3>
+            <p>{c.data.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .posters {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .poster {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.3rem, 4vw, 2.2rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg-raised);
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--c);
+    overflow: hidden;
+  }
+  .poster::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 22px;
+    background-repeat: repeat-x;
+    background-size: 40px 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Cpath d='M0 0Q20 30 40 0Z' fill='%23e63946'/%3E%3Cpath d='M8 0Q20 19 32 0Z' fill='%23ffb703'/%3E%3Ccircle cx='20' cy='4' r='3.2' fill='%231c3fd1'/%3E%3C/svg%3E");
+  }
+  :global(html[data-time='night']) .poster {
+    border: 1px solid var(--c);
+    box-shadow: 0 0 0 1px var(--c), 0 0 34px color-mix(in srgb, var(--c) 35%, transparent);
+    background: radial-gradient(ellipse at 15% 30%, color-mix(in srgb, var(--c) 16%, #0b0f2a), #0b0f2a 70%);
+  }
+  :global(html[data-time='night']) .poster::before {
+    display: none;
+  }
+  .art svg {
+    width: min(100%, 220px);
+    height: auto;
+    margin: 0.6rem auto 0;
+    overflow: visible;
+  }
+  .art * {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :global(html[data-time='night']) .art svg {
+    filter: drop-shadow(0 0 8px var(--c));
+  }
+  .beam {
+    fill: color-mix(in srgb, var(--c) 18%, transparent);
+    stroke-width: 2;
+  }
+  .stage {
+    fill: var(--c);
+  }
+  .big {
+    fill: var(--c);
+    stroke: none;
+    font: 900 64px var(--font-display);
+  }
+  .dot,
+  .hub {
+    fill: var(--c);
+  }
+  .kicker {
+    margin: 0 0 0.3rem;
+    font: 800 0.8rem var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c);
+  }
+  :global(html[data-time='day']) .kicker {
+    color: var(--ink);
+  }
+  :global(html[data-time='day']) .kicker::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.45em;
+    border-radius: 50%;
+    background: var(--c);
+    vertical-align: -0.05em;
+  }
+  .poster h2 {
+    font-size: clamp(2.2rem, 6.5vw, 3.6rem);
+    margin-bottom: 0.4rem;
+  }
+  .roles {
+    list-style: none;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .roles li {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1.5px solid var(--c);
+  }
+  .copy p {
+    color: var(--ink-soft);
+  }
+  @media (min-width: 820px) {
+    .posters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .poster.tedx {
+      grid-column: 1 / -1;
+      grid-template-columns: 0.6fr 1.4fr;
+      align-items: center;
+    }
+  }
+  .everything {
+    margin-top: clamp(3rem, 8vw, 5rem);
+  }
+  .list {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    border-top: 2px solid var(--line-soft);
+  }
+  .list li {
+    display: grid;
+    gap: 0.2rem 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 2px solid var(--line-soft);
+  }
+  .when {
+    margin: 0;
+    font: 700 0.8rem var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .list h3 {
+    font-size: 1.35rem;
+    margin: 0 0 0.2rem;
+  }
+  .list h3 span {
+    color: var(--accent-2);
+  }
+  .list p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 760px) {
+    .list li {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

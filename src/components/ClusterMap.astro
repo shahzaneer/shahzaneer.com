@@ -1,0 +1,279 @@
+---
+/**
+ * Floating cluster map. Each section of the site is a node; reading it brings the node up.
+ * All 7 up = "Cluster healthy" and an invitation to talk. Hidden without JavaScript.
+ */
+import { NODES } from '../scripts/cluster';
+const R = { x: 92, y: 62 };
+const pos = NODES.map((n, i) => {
+  const a = (i / NODES.length) * Math.PI * 2 - Math.PI / 2;
+  return { ...n, x: 120 + Math.cos(a) * R.x, y: 84 + Math.sin(a) * R.y };
+});
+---
+
+<div class="cm" data-cluster hidden data-no-print>
+  <div class="toast" data-cm-toast role="status" aria-live="polite"></div>
+  <div class="panel" data-cm-panel id="cm-panel" hidden>
+    <div class="head">
+      <p class="title">Light up the cluster</p>
+      <button type="button" class="x" data-cm-close aria-label="Close the cluster map">×</button>
+    </div>
+    <p class="sub">Each section is a node. Visit it to bring it up.</p>
+    <svg viewBox="0 0 240 176" class="map" role="img" aria-label="Cluster map">
+      {pos.map((p) => <line x1="120" y1="84" x2={p.x} y2={p.y} class="edge"></line>)}
+      <circle cx="120" cy="84" r="15" class="cp"></circle>
+      <text x="120" y="88" text-anchor="middle" class="cp-t">k8s</text>
+      {pos.map((p) => (
+        <a href={p.href} data-cm-node={p.id}>
+          <circle cx={p.x} cy={p.y} r="12" class="node"></circle>
+          <text x={p.x} y={p.y + 25} text-anchor="middle" class="lbl">{p.label}</text>
+        </a>
+      ))}
+    </svg>
+    <p class="state" data-cm-state></p>
+    <div class="actions">
+      <a class="btn btn-primary talk" href="/contact" data-cm-talk hidden>Let's talk →</a>
+      <button type="button" class="reset" data-cm-reset>Reset</button>
+    </div>
+  </div>
+  <button type="button" class="fab" data-cm-fab aria-expanded="false" aria-controls="cm-panel">
+    <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 8.7-5 8.7 5 0 10-8.7 5-8.7-5Z"></path><circle r="3"></circle></svg>
+    <span data-cm-count>0/7</span>
+    <span class="visually-hidden">nodes ready. Open the cluster map.</span>
+  </button>
+</div>
+
+<style>
+  .cm {
+    position: fixed;
+    right: max(0.9rem, env(safe-area-inset-right));
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+    font-family: var(--font-body);
+  }
+  .cm[hidden] {
+    display: none;
+  }
+  .fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 46px;
+    padding: 0.4rem 0.95rem 0.4rem 0.7rem;
+    border-radius: 999px;
+    border: 2px solid #1b1b3a;
+    background: #ffb627;
+    color: #1b1b3a;
+    font: 800 0.95rem/1 var(--font-mono);
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #1b1b3a;
+  }
+  :global(html[data-time='night']) .fab {
+    background: #0b0f2a;
+    color: #19c37d;
+    border-color: #19c37d;
+    box-shadow: 0 0 18px rgb(25 195 125 / 0.45);
+  }
+  .fab svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+  }
+  .fab svg circle {
+    fill: currentColor;
+  }
+  .fab.healthy {
+    background: #19c37d;
+    color: #04140c;
+  }
+  .panel,
+  .toast {
+    width: min(20rem, calc(100vw - 1.8rem));
+    background: #0b0f2a;
+    color: #fff;
+    border: 1px solid #2e355f;
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.45), 0 0 26px rgb(34 225 255 / 0.15);
+  }
+  .panel {
+    padding: 0.9rem 1rem 1rem;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .title {
+    margin: 0;
+    font: 850 1.35rem/1 var(--font-display);
+    text-transform: uppercase;
+    color: #19c37d;
+  }
+  .x {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+  .sub {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 0.85rem;
+    color: #c9cbe8;
+  }
+  .map {
+    width: 100%;
+    height: auto;
+  }
+  .edge {
+    stroke: #2e355f;
+    stroke-width: 1.5;
+  }
+  .cp {
+    fill: #326ce5;
+  }
+  .cp-t {
+    fill: #fff;
+    font: 700 9px var(--font-mono);
+  }
+  .node {
+    fill: #2e355f;
+    stroke: #565f99;
+    stroke-width: 2;
+    transition: fill 0.4s, stroke 0.4s;
+  }
+  .on .node {
+    fill: #19c37d;
+    stroke: #19c37d;
+    filter: drop-shadow(0 0 5px #19c37d);
+  }
+  .lbl {
+    fill: #c9cbe8;
+    font: 600 9.5px var(--font-body);
+  }
+  [data-cm-node]:hover .node,
+  [data-cm-node]:focus-visible .node {
+    stroke: #ffb627;
+  }
+  .state {
+    margin: 0.3rem 0 0.6rem;
+    font: 700 0.85rem var(--font-mono);
+    color: #ffb627;
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .talk {
+    min-height: 42px;
+    padding: 0.4rem 1rem;
+    background: #19c37d;
+    color: #04140c;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .talk[hidden] {
+    display: none;
+  }
+  .reset {
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid #2e355f;
+    border-radius: 10px;
+    background: transparent;
+    color: #c9cbe8;
+    font: 600 0.82rem var(--font-body);
+    cursor: pointer;
+  }
+  .toast {
+    padding: 0.7rem 0.95rem;
+    font: 700 0.9rem/1.35 var(--font-mono);
+    color: #19c37d;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .toast:empty {
+    display: none;
+  }
+  .toast :global(a) {
+    color: #ffb627;
+  }
+</style>
+
+<script>
+  import { clusterStatus, markVisited, resetCluster } from '../scripts/cluster';
+
+  const root = document.querySelector<HTMLElement>('[data-cluster]');
+  if (root) {
+    root.removeAttribute('hidden');
+    const fab = root.querySelector<HTMLButtonElement>('[data-cm-fab]')!;
+    const panel = root.querySelector<HTMLElement>('[data-cm-panel]')!;
+    const count = root.querySelector<HTMLElement>('[data-cm-count]')!;
+    const state = root.querySelector<HTMLElement>('[data-cm-state]')!;
+    const talk = root.querySelector<HTMLElement>('[data-cm-talk]')!;
+    const toast = root.querySelector<HTMLElement>('[data-cm-toast]')!;
+    let timer = 0;
+
+    const say = (html: string, ms = 3200) => {
+      toast.innerHTML = html;
+      toast.classList.add('show');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => toast.classList.remove('show'), ms);
+    };
+
+    const render = () => {
+      const st = clusterStatus();
+      count.textContent = `${st.count}/${st.total}`;
+      fab.classList.toggle('healthy', st.done);
+      st.nodes.forEach((n) => root.querySelector(`[data-cm-node="${n.id}"]`)?.classList.toggle('on', n.on));
+      state.textContent = st.done ? `Cluster healthy ${st.count}/${st.total} ✓` : `${st.count}/${st.total} nodes ready`;
+      talk.hidden = !st.done;
+      return st;
+    };
+
+    const toggle = (open: boolean) => {
+      panel.hidden = !open;
+      fab.setAttribute('aria-expanded', String(open));
+    };
+    fab.addEventListener('click', () => toggle(panel.hidden));
+    root.querySelector('[data-cm-close]')!.addEventListener('click', () => toggle(false));
+    root.querySelector('[data-cm-reset]')!.addEventListener('click', () => {
+      resetCluster();
+      say('Cluster reset. Every node is down.');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) toggle(false);
+    });
+    window.addEventListener('clusterchange', render);
+
+    render();
+    const node = document.body.dataset.node;
+    if (node && markVisited(node)) {
+      const st = render();
+      const label = st.nodes.find((n) => n.id === node)?.label ?? node;
+      if (st.done) say(`Cluster healthy ${st.total}/${st.total} ✓ <a href="/contact">Let's talk? →</a>`, 9000);
+      else say(`node/${label.toLowerCase()} is Ready · ${st.count}/${st.total}`);
+    }
+  }
+</script>

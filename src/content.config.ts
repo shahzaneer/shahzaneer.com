@@ -24,6 +24,10 @@ const experience = defineCollection({
     highlights: z.array(z.string()).default([]),
     stack: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** Chapter page branding. logo: path under /public (omit to show an empty logo slot). */
+    logo: z.string().optional(),
+    accent: z.string().default('#ff3d7f'),
+    scene: z.enum(['margalla', 'clocktower', 'cathedral', 'school', 'cluster', 'gpu', 'classroom', 'code']).default('code'),
   }),
 });
 
@@ -37,6 +41,10 @@ const education = defineCollection({
     end: month,
     grade: z.string().optional(),
     highlights: z.array(z.string()).default([]),
+    /** Chapter page branding. logo: path under /public (omit to show an empty logo slot). */
+    logo: z.string().optional(),
+    accent: z.string().default('#ff3d7f'),
+    scene: z.enum(['margalla', 'clocktower', 'cathedral', 'school', 'cluster', 'gpu', 'classroom', 'code']).default('code'),
   }),
 });
 
@@ -50,6 +58,8 @@ const community = defineCollection({
     summary: z.string(),
     link: z.string().url().optional(),
     featured: z.boolean().default(false),
+    /** Slug of the education/experience chapter this belongs to, if any. */
+    chapter: z.string().optional(),
   }),
 });
 

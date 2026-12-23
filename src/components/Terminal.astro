@@ -1,0 +1,311 @@
+---
+/**
+ * The hidden terminal: press ` (backtick) anywhere, or use the footer button.
+ * Every answer comes from the same confirmed content as the rest of the site.
+ */
+import { getCollection } from 'astro:content';
+import { site, certifications, studying } from '../data/site';
+import { monthKey, year } from '../scripts/dates';
+
+const jobs = (await getCollection('experience', (e) => !e.data.draft))
+  .map((e) => {
+    const latest = e.data.roles.reduce((a, b) => (monthKey(a.end) >= monthKey(b.end) ? a : b));
+    const first = e.data.roles.reduce((a, b) => (monthKey(a.start) <= monthKey(b.start) ? a : b));
+    return { slug: e.id, company: e.data.company, title: latest.title, from: year(first.start), to: year(latest.end), key: monthKey(latest.end) };
+  })
+  .sort((a, b) => b.key - a.key);
+
+const data = {
+  name: site.name,
+  role: site.role,
+  bio: site.shortBio,
+  location: site.location,
+  certs: certifications.map((c) => ({ short: c.short, issuer: c.issuer, date: c.date })),
+  studying,
+  jobs,
+  sections: ['services', 'experience', 'work', 'projects', 'certifications', 'courses', 'education', 'community', 'journey', 'writing', 'about', 'cv', 'contact'],
+};
+---
+
+<dialog class="term" data-terminal aria-label="Terminal">
+  <div class="bar">
+    <i></i><i></i><i></i>
+    <span>shahzaneer@lahore: ~</span>
+    <button type="button" class="close" data-term-close aria-label="Close terminal">×</button>
+  </div>
+  <div class="out" data-term-out aria-live="polite"></div>
+  <form class="line" data-term-form>
+    <label for="term-in" class="prompt">$</label>
+    <input id="term-in" name="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" data-term-in />
+  </form>
+  <script type="application/json" data-term-data set:html={JSON.stringify(data)} />
+</dialog>
+
+<style>
+  .term {
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: min(32rem, calc(100svh - 3rem));
+    padding: 0;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    background: #0d1117;
+    color: #c9d1d9;
+    font: 500 0.95rem/1.6 var(--font-mono);
+    box-shadow: 0 0 0 1px rgb(34 225 255 / 0.25), 0 20px 60px rgb(0 0 0 / 0.6), 0 0 40px rgb(34 225 255 / 0.18);
+    overflow: hidden;
+  }
+  .term[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .term::backdrop {
+    background: rgb(5 6 13 / 0.6);
+    backdrop-filter: blur(3px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+    background: #161b22;
+    font-size: 0.8rem;
+    color: #8b949e;
+  }
+  .bar i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f56;
+  }
+  .bar i:nth-child(2) {
+    background: #ffbd2e;
+  }
+  .bar i:nth-child(3) {
+    background: #27c93f;
+  }
+  .bar span {
+    margin-left: 0.4rem;
+    flex: 1;
+  }
+  .close {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #c9d1d9;
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+  .close:hover {
+    background: #30363d;
+  }
+  .out {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.8rem 1rem 0.2rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .out :global(.c) {
+    color: #22e1ff;
+  }
+  .out :global(.g) {
+    color: #19c37d;
+  }
+  .out :global(.y) {
+    color: #ffb627;
+  }
+  .out :global(.p) {
+    color: #ff3d7f;
+  }
+  .out :global(.d) {
+    color: #8b949e;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1rem 0.9rem;
+  }
+  .prompt {
+    color: #19c37d;
+    font-weight: 800;
+  }
+  .line input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    caret-color: #22e1ff;
+  }
+  .line:focus-within {
+    box-shadow: inset 0 -2px 0 #22e1ff;
+  }
+</style>
+
+<script>
+  import { setTheme } from '../scripts/theme';
+  import { clusterStatus } from '../scripts/cluster';
+
+  type Data = {
+    name: string;
+    role: string;
+    bio: string;
+    location: string;
+    certs: { short: string; issuer: string; date: string }[];
+    studying: string[];
+    jobs: { slug: string; company: string; title: string; from: string; to: string }[];
+    sections: string[];
+  };
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-terminal]');
+  const out = document.querySelector<HTMLElement>('[data-term-out]');
+  const form = document.querySelector<HTMLFormElement>('[data-term-form]');
+  const input = document.querySelector<HTMLInputElement>('[data-term-in]');
+  const raw = document.querySelector('[data-term-data]')?.textContent;
+
+  if (dlg && out && form && input && raw) {
+    const d: Data = JSON.parse(raw);
+    const hist: string[] = [];
+    let hi = 0;
+
+    const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+    const print = (html: string) => {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    };
+    const go = (path: string) => {
+      print(`<span class="d">opening ${esc(path)} …</span>`);
+      setTimeout(() => (location.href = path), 450);
+    };
+    const pad = (s: string, n: number) => (s.length >= n ? s + ' ' : s + ' '.repeat(n - s.length));
+
+    const help = () =>
+      print(
+        [
+          '<span class="y">commands</span>',
+          `  ${pad('whoami', 22)}<span class="d">who is this</span>`,
+          `  ${pad('cat bio', 22)}<span class="d">the short version</span>`,
+          `  ${pad('ls', 22)}<span class="d">list sections</span>`,
+          `  ${pad('cd &lt;section&gt;', 22)}<span class="d">go there, e.g. cd experience</span>`,
+          `  ${pad('kubectl get certs', 22)}<span class="d">certifications</span>`,
+          `  ${pad('kubectl get jobs', 22)}<span class="d">experience, newest first</span>`,
+          `  ${pad('kubectl get nodes', 22)}<span class="d">your cluster map progress</span>`,
+          `  ${pad('theme day|night', 22)}<span class="d">switch the lights</span>`,
+          `  ${pad('season &lt;name&gt;', 22)}<span class="d">winter, spring, monsoon, summer</span>`,
+          `  ${pad('cv', 22)}<span class="d">read the CV</span>`,
+          `  ${pad('contact --now', 22)}<span class="d">start a conversation</span>`,
+          `  ${pad('clear · exit', 22)}`,
+        ].join('\n'),
+      );
+
+    const run = (line: string) => {
+      const cmd = line.trim().replace(/\s+/g, ' ');
+      print(`<span class="g">$</span> ${esc(cmd)}`);
+      if (!cmd) return;
+      const [c0, c1, c2] = cmd.toLowerCase().split(' ');
+      if (c0 === 'help' || c0 === '?') return help();
+      if (c0 === 'whoami') return print(`<span class="c">${esc(d.name)}</span> · ${esc(d.role)} · ${esc(d.location)}`);
+      if ((c0 === 'cat' && (c1 === 'bio' || c1 === 'about')) || c0 === 'bio') return print(esc(d.bio));
+      if (c0 === 'ls') return print(d.sections.map((s) => `<span class="c">${s}/</span>`).join('  '));
+      if (c0 === 'cd') {
+        const s = (c1 || '').replace(/^\/|\/$/g, '');
+        if (!s || s === '~' || s === '..') return go('/');
+        if (d.sections.includes(s)) return go('/' + s);
+        return print(`<span class="p">cd: no such section: ${esc(s)}</span>. Try <span class="c">ls</span>.`);
+      }
+      if (c0 === 'kubectl' && c1 === 'get') {
+        if (c2 === 'certs' || c2 === 'certifications') {
+          const rows = d.certs.map((c) => `${pad(c.short, 12)}${pad(c.issuer, 24)}${c.date}   <span class="g">Ready ✓</span>`);
+          const st = d.studying.map((s) => `${pad(s.replace(/.*\((.*)\).*/, '$1'), 12)}${pad('in progress', 24)}         <span class="y">Pending …</span>`);
+          return print([`<span class="d">${pad('NAME', 12)}${pad('ISSUER', 24)}DATE      STATUS</span>`, ...rows, ...st].join('\n'));
+        }
+        if (c2 === 'jobs' || c2 === 'experience' || c2 === 'pods') {
+          const rows = d.jobs.map((j) => `${pad(j.company, 18)}${pad(j.title, 44)}${j.from === j.to ? j.from : `${j.from}–${j.to}`}`);
+          return print([`<span class="d">${pad('COMPANY', 18)}${pad('ROLE', 44)}YEARS</span>`, ...rows].join('\n'));
+        }
+        if (c2 === 'nodes') {
+          const st = clusterStatus();
+          const rows = st.nodes.map((n) => `${pad(n.label, 16)}${n.on ? '<span class="g">Ready</span>' : '<span class="d">NotReady</span>'}`);
+          return print([`<span class="d">${pad('NODE', 16)}STATUS</span>`, ...rows, '', st.done ? '<span class="g">Cluster healthy. Type contact --now.</span>' : `<span class="y">${st.count}/${st.total} ready. Visit a section to bring a node up.</span>`].join('\n'));
+        }
+        return print('<span class="p">error: the server doesn\'t have a resource type "' + esc(c2 || '') + '"</span>. Try certs, jobs or nodes.');
+      }
+      if (c0 === 'theme' && (c1 === 'day' || c1 === 'night')) {
+        setTheme({ time: c1 });
+        return print(`<span class="g">lights set to ${c1}</span>`);
+      }
+      if (c0 === 'season' && ['winter', 'spring', 'monsoon', 'summer'].includes(c1)) {
+        setTheme({ season: c1 as never });
+        return print(`<span class="g">season set to ${c1}</span>`);
+      }
+      if (c0 === 'cv' || (c0 === 'cat' && c1 === 'cv')) return go('/cv');
+      if (c0 === 'contact' || c0 === 'hire' || (c0 === 'sudo' && c1 === 'hire')) {
+        if (c0 === 'sudo') print('<span class="g">[sudo] permission granted. Good choice.</span>');
+        return go('/contact');
+      }
+      if (c0 === 'clear') {
+        out.innerHTML = '';
+        return;
+      }
+      if (c0 === 'exit' || c0 === 'quit') return dlg.close();
+      if (c0 === 'sudo') return print('<span class="p">nice try. least privilege applies here too.</span>');
+      if (c0 === 'rm') return print('<span class="p">blocked by policy: destructive commands need a human in the loop.</span>');
+      print(`<span class="p">${esc(c0)}: command not found</span>. Type <span class="c">help</span>.`);
+    };
+
+    let greeted = false;
+    const open = () => {
+      if (!dlg.open) dlg.showModal();
+      if (!greeted) {
+        greeted = true;
+        print(`<span class="c">Welcome to ${esc(d.name)}'s terminal.</span>\nType <span class="y">help</span> to see what you can do. Try <span class="y">kubectl get certs</span>.`);
+      }
+      input.focus();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value;
+      if (v.trim()) hist.push(v);
+      hi = hist.length;
+      input.value = '';
+      run(v);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && hi > 0) {
+        input.value = hist[--hi];
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        hi = Math.min(hist.length, hi + 1);
+        input.value = hist[hi] ?? '';
+        e.preventDefault();
+      } else if (e.key === '`') {
+        e.preventDefault();
+        dlg.close();
+      }
+    });
+    document.querySelector('[data-term-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    document.querySelectorAll('[data-open-terminal]').forEach((b) => {
+      b.removeAttribute('hidden');
+      b.addEventListener('click', open);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      open();
+    });
+  }
+</script>

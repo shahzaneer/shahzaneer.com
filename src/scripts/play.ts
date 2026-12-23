@@ -124,7 +124,7 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
   let fogBlobs: { x: number; y: number; r: number; v: number }[] = [];
   function fogGradient(alphaScale = 1) {
     const night = time === 'night';
-    const c = night ? '66,62,70' : '214,203,183';
+    const c = night ? '58,50,92' : '196,202,226';
     const g = fctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, `rgba(${c},${0.18 * alphaScale})`);
     g.addColorStop(0.45, `rgba(${c},${0.55 * alphaScale})`);
@@ -212,12 +212,12 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
     vr: number;
   };
   const kiteColours = [
-    ['#ffb81c', '#b9432d'],
-    ['#0f7f88', '#ffb81c'],
-    ['#d64b8a', '#f6f1e7'],
-    ['#2f9e5b', '#ffb81c'],
-    ['#b9432d', '#f6f1e7'],
-    ['#5b4bd6', '#ffb81c'],
+    ['#ffb627', '#e63946'],
+    ['#1c3fd1', '#ffb627'],
+    ['#ff3d7f', '#ffffff'],
+    ['#19c37d', '#ffb627'],
+    ['#e63946', '#ffffff'],
+    ['#22e1ff', '#1c3fd1'],
   ];
   let kites: Kite[] = [];
   let mine: Kite | null = null;
@@ -304,7 +304,7 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
   }
   function launch(p: P) {
     if (!mine) {
-      const [c1, c2] = ['#ffb81c', '#083a47'];
+      const [c1, c2] = ['#ff3d7f', '#ffb627'];
       mine = { ...newKite(), x: p.x, y: H * 0.8, ax: clamp(p.x, 30, W - 30), ay: H * 0.9, c1, c2 };
     }
     target = { x: p.x, y: clamp(p.y, H * 0.08, H * 0.7) };
@@ -320,8 +320,13 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
         k.rot += k.vr * dt;
         if (k.y > H + 40) {
           kites.splice(i, 1);
+          // self-healing: like a ReplicaSet, the sky always gets its kites back
           setTimeout(() => {
-            if (season === 'spring') kites.push(newKite(true));
+            if (season !== 'spring') return;
+            const nk = newKite(true);
+            kites.push(nk);
+            const want = coarse ? 2 : 3;
+            pops.push({ x: nk.cx, y: nk.cy - 30, life: 1.4, text: `ReplicaSet restored ${Math.min(want, kites.filter((x) => !x.falling).length)}/${want}` });
           }, 1800);
           continue;
         }
@@ -355,7 +360,8 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
           k.vy = -0.05;
           k.vr = rnd(-0.004, 0.004);
           cuts++;
-          pops.push({ x: k.x, y: k.y - 26, life: 1, text: 'Bo kata!' });
+          const want = coarse ? 2 : 3;
+          pops.push({ x: k.x, y: k.y - 26, life: 1, text: `Bo kata! ${kites.filter((x) => !x.falling).length}/${want}` });
           setHint();
         }
       }
@@ -369,9 +375,9 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
         continue;
       }
       ctx!.globalAlpha = Math.min(1, p.life * 1.5);
-      ctx!.font = '700 18px "Fraunces Variable", Georgia, serif';
+      ctx!.font = '800 22px "Big Shoulders Display Variable", Impact, sans-serif';
       ctx!.textAlign = 'center';
-      ctx!.fillStyle = time === 'night' ? '#ffcf5c' : '#a83a25';
+      ctx!.fillStyle = time === 'night' ? '#ffb627' : '#d62839';
       ctx!.fillText(p.text, p.x, p.y);
       ctx!.globalAlpha = 1;
     }
@@ -458,7 +464,7 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
       const c = ctx!;
       c.save();
       c.translate(ux, uy);
-      c.fillStyle = '#b9432d';
+      c.fillStyle = '#e63946';
       c.beginPath();
       c.arc(0, 0, ur, Math.PI, 0);
       // scalloped edge
@@ -467,7 +473,7 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
         c.quadraticCurveTo(x0 - ur / 6, 9, x0 - (2 * ur) / 6, 0);
       }
       c.fill();
-      c.fillStyle = '#ffb81c';
+      c.fillStyle = '#ffb627';
       c.beginPath();
       c.moveTo(0, -ur);
       c.arc(0, 0, ur, -Math.PI / 2 - 0.35, -Math.PI / 2 + 0.35);
@@ -574,7 +580,7 @@ export function startPlay(hero: HTMLElement, canvas: HTMLCanvasElement, hint: HT
       winter: touch ? 'Winter smog. Swipe sideways across the city to clear the air.' : 'Winter smog. Move across the city to clear the air.',
       spring:
         (touch ? 'Kite season. Tap the sky to fly a kite and tap again to steer.' : 'Kite season. Click the sky to fly a kite, then steer it.') +
-        ' Cross another kite to cut it.' +
+        ' Cut a kite and watch the sky heal itself.' +
         (cuts ? ` Cut: ${cuts}` : ''),
       monsoon: touch ? 'Monsoon. Tap to open an umbrella.' : 'Monsoon. Your cursor is an umbrella.',
       summer: time === 'day' ? 'Summer. Birds circle in the heat. Get close and they scatter.' : 'Summer night. Hold still and the fireflies come to you.',

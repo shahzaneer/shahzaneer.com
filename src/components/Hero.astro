@@ -4,20 +4,19 @@ import { site, certifications } from '../data/site';
 ---
 
 <section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="orb" aria-hidden="true"></div>
   <div class="scene">
     <Skyline />
   </div>
   <canvas class="play" aria-hidden="true" data-play></canvas>
 
   <div class="copy wrap" data-hero-copy>
-    <p class="eyebrow">{certifications.map((c) => c.short).join(' · ')} certified</p>
+    <p class="plate certs">{certifications.map((c) => c.short).join(' · ')} certified</p>
     <h1 id="hero-title">{site.name}</h1>
     <p class="role">{site.role}</p>
     <p class="tagline">{site.tagline}</p>
     <div class="ctas">
       <a class="btn btn-primary" href="/contact">Work with me</a>
-      <a class="btn btn-ghost" href="/work">See my work</a>
+      <a class="btn btn-ghost" href="/experience">See my experience</a>
     </div>
     <p class="skip"><a href="/cv">Skip to the facts: read my CV →</a></p>
   </div>
@@ -35,87 +34,52 @@ import { site, certifications } from '../data/site';
     overflow: hidden;
     touch-action: pan-y;
     color: var(--ink);
-    background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 52%, var(--sky-c) 100%);
+    background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 55%, var(--sky-c) 100%);
     transition: background 0.8s;
+  }
 
-    /* DAY skies by season */
-    --sky-a: #8cc5d9;
-    --sky-b: #cfe8ee;
-    --sky-c: #f6e3c4;
+  /* ---------- DAY skies: bright truck paint ---------- */
+  :global(html[data-time='day']) .hero {
+    --sky-a: #7fd3ff;
+    --sky-b: #c4ecff;
+    --sky-c: #fff4dc;
   }
-  :global(html[data-season='winter']) .hero {
-    --sky-a: #b8c4c4;
-    --sky-b: #d8d4c8;
-    --sky-c: #ead7b6;
+  :global(html[data-time='day'][data-season='winter']) .hero {
+    --sky-a: #aab8f0;
+    --sky-b: #dcdcf4;
+    --sky-c: #fff1dc;
   }
-  :global(html[data-season='spring']) .hero {
-    --sky-a: #74bddb;
-    --sky-b: #c3e5ee;
-    --sky-c: #f4eed6;
+  :global(html[data-time='day'][data-season='monsoon']) .hero {
+    --sky-a: #6f9fa8;
+    --sky-b: #a9cfc8;
+    --sky-c: #e9f3e6;
   }
-  :global(html[data-season='monsoon']) .hero {
-    --sky-a: #9aa6ae;
-    --sky-b: #b5bec2;
-    --sky-c: #c9cbc2;
+  :global(html[data-time='day'][data-season='summer']) .hero {
+    --sky-a: #ff9f43;
+    --sky-b: #ffd27a;
+    --sky-c: #fff4dc;
   }
-  :global(html[data-season='summer']) .hero {
-    --sky-a: #5fb0d8;
-    --sky-b: #b4e0ef;
-    --sky-c: #fbe6ae;
-  }
-  /* NIGHT skies */
+
+  /* ---------- NIGHT skies: neon bazaar ---------- */
   :global(html[data-time='night']) .hero {
-    --sky-a: #020b16;
-    --sky-b: #0a2740;
-    --sky-c: #1d3b52;
+    --sky-a: #12052e;
+    --sky-b: #2a0f52;
+    --sky-c: #0b0f2a;
   }
   :global(html[data-time='night'][data-season='winter']) .hero {
-    --sky-a: #060d16;
-    --sky-b: #1a2533;
-    --sky-c: #3b3843;
+    --sky-a: #070a1f;
+    --sky-b: #1d1a46;
+    --sky-c: #2d2450;
   }
   :global(html[data-time='night'][data-season='monsoon']) .hero {
-    --sky-a: #070d13;
-    --sky-b: #131d26;
-    --sky-c: #243039;
+    --sky-a: #02141a;
+    --sky-b: #06303a;
+    --sky-c: #04201f;
   }
   :global(html[data-time='night'][data-season='summer']) .hero {
-    --sky-a: #030b1a;
-    --sky-b: #0c2a4a;
-    --sky-c: #2a3f58;
-  }
-
-  /* sun / moon */
-  .orb {
-    position: absolute;
-    z-index: 0;
-    top: clamp(5.5rem, 16vh, 9rem);
-    right: clamp(1.5rem, 12vw, 12rem);
-    width: clamp(52px, 8vw, 96px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #fff6d8 0 55%, #ffd77a 70%, #ffb81c 100%);
-    box-shadow: 0 0 60px 20px rgb(255 214 120 / 0.45);
-    transition: all 0.8s var(--ease);
-  }
-  :global(html[data-season='winter']) .orb {
-    background: radial-gradient(circle, #fff3dc 0 60%, #f1d7a8 100%);
-    box-shadow: 0 0 80px 30px rgb(240 220 180 / 0.5);
-    opacity: 0.8;
-  }
-  :global(html[data-season='monsoon']) .orb {
-    opacity: 0.25;
-  }
-  :global(html[data-time='night']) .orb {
-    background: transparent;
-    box-shadow: inset -14px 8px 0 1px #f4ecd2;
-    filter: drop-shadow(0 0 16px rgb(244 236 210 / 0.45));
-    opacity: 1;
-    transform: rotate(-20deg);
-  }
-
-  :global(html[data-time='night'][data-season='monsoon']) .orb {
-    opacity: 0.2;
+    --sky-a: #0b0a2a;
+    --sky-b: #2a1240;
+    --sky-c: #4a1a2a;
   }
 
   .scene {
@@ -123,7 +87,7 @@ import { site, certifications } from '../data/site';
     z-index: 1;
     order: 2;
     flex: 1 1 auto;
-    min-height: clamp(250px, 44vh, 560px);
+    min-height: clamp(260px, 46vh, 600px);
     margin-top: -2rem;
   }
   .scene :global(svg) {
@@ -147,39 +111,48 @@ import { site, certifications } from '../data/site';
   .copy > * {
     pointer-events: auto;
   }
-  .copy .eyebrow {
-    color: var(--accent);
+  .certs {
+    margin: 0 0 0.9rem;
   }
   h1 {
-    margin-bottom: 0.1em;
+    font-size: clamp(3.2rem, 10vw, 6.6rem);
+    line-height: 0.92;
+    max-width: 9ch;
+    margin-bottom: 0.15em;
+  }
+  :global(html[data-time='night']) h1 {
+    color: #fff;
   }
   .role {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 3.2vw, 1.9rem);
-    font-weight: 500;
-    font-style: italic;
+    font-size: clamp(1.45rem, 3.6vw, 2.2rem);
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     margin: 0 0 0.6rem;
-    color: var(--ink);
+    color: var(--accent);
+  }
+  :global(html[data-time='night']) .role {
+    color: var(--gold);
+    text-shadow: 0 0 12px rgb(255 182 39 / 0.55);
   }
   .tagline {
     max-width: 34rem;
     font-size: clamp(1.02rem, 2vw, 1.15rem);
     color: var(--ink-soft);
+    font-weight: 500;
   }
   :global(html[data-time='day']) .tagline {
-    color: #2f3f45;
+    color: #26264a;
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.3rem 0 0.6rem;
-  }
-  :global(html[data-time='day']) .btn-ghost {
-    background: rgb(255 250 242 / 0.55);
+    gap: 0.7rem;
+    margin: 1.3rem 0 0.7rem;
   }
   :global(html[data-time='night']) .btn-ghost {
-    background: rgb(6 26 34 / 0.45);
+    background: rgb(11 15 42 / 0.5);
   }
   .skip {
     font-size: 0.95rem;
@@ -187,14 +160,14 @@ import { site, certifications } from '../data/site';
   }
   .skip a {
     color: var(--ink);
-    font-weight: 550;
+    font-weight: 650;
   }
 
   .hint {
     position: absolute;
     z-index: 3;
     left: 50%;
-    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 4rem));
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 2rem);
@@ -204,8 +177,9 @@ import { site, certifications } from '../data/site';
     font-size: 0.86rem;
     line-height: 1.35;
     text-align: center;
-    color: #fdf8ee;
-    background: rgb(8 30 38 / 0.62);
+    color: #fff;
+    background: rgb(11 15 42 / 0.72);
+    border: 1px solid rgb(255 182 39 / 0.5);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     pointer-events: none;
@@ -214,19 +188,22 @@ import { site, certifications } from '../data/site';
     display: none;
   }
 
+  @media (max-width: 700px) {
+    .hint {
+      left: 1rem;
+      transform: none;
+      max-width: calc(100% - 8.6rem);
+      text-align: left;
+      border-radius: 14px;
+      bottom: max(0.9rem, env(safe-area-inset-bottom));
+    }
+  }
   @media (min-width: 900px) {
     .copy {
       padding-top: calc(7rem + env(safe-area-inset-top));
     }
     .scene {
-      margin-top: -6rem;
-    }
-  }
-  @media (max-width: 600px) {
-    .orb {
-      top: 10.5rem;
-      right: 1.4rem;
-      width: 46px;
+      margin-top: -7rem;
     }
   }
 </style>

@@ -1,9 +1,11 @@
 ---
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/big-shoulders-display';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Terminal from '../components/Terminal.astro';
+import ClusterMap from '../components/ClusterMap.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -11,6 +13,8 @@ interface Props {
   description?: string;
   /** Home page uses a full-bleed hero and handles its own header spacing. */
   bleed?: boolean;
+  /** Which node of the cluster map this page lights up. */
+  node?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -18,6 +22,7 @@ const {
   title,
   description = `${site.name}: ${site.role}. ${site.tagline}`,
   bleed = false,
+  node,
   jsonLd,
 } = Astro.props;
 
@@ -41,8 +46,8 @@ const ogImage = new URL('/og.png', Astro.site).href;
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#061a22" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fff4dc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f2a" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -73,12 +78,14 @@ const ogImage = new URL('/og.png', Astro.site).href;
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body class={bleed ? 'is-bleed' : ''}>
+  <body class={bleed ? 'is-bleed' : ''} data-node={node}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header overlay={bleed} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
+    <Terminal />
+    <ClusterMap />
   </body>
 </html>
