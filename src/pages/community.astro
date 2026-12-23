@@ -19,6 +19,10 @@ const logoFor = (org: string): string | undefined => {
     [/Industrial Liaison Cell/, 'ilc'],
     [/Co-Curricular Club/, 'c3'],
     [/Flutter Islamabad/, 'flutter-isb'],
+    [/Devsinc/, 'devsinc'],
+    [/Computer Science Society/, 'css-cui'],
+    [/IEEE Computer Society/, 'ieee-cs'],
+    [/GDG Cloud Islamabad/, 'gdg-cloud-isb'],
   ];
   const hit = map.find(([re]) => re.test(org));
   return hit ? `/brands/community/${hit[1]}.webp` : undefined;

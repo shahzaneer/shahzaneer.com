@@ -9,6 +9,12 @@ const paint: Record<string, [string, string]> = {
   Terraform: ['#844fba', '#4c2a75'],
   CKA: ['#326ce5', '#1a3f8f'],
 };
+/** Official badge art, from his LinkedIn certification posts (CKA redrawn from the certificate). */
+const badgeImg: Record<string, string> = {
+  'AWS SAA': '/brands/certs/aws-saa.webp',
+  Terraform: '/brands/certs/terraform.webp',
+  CKA: '/brands/certs/cka.svg',
+};
 const certs = [...certifications].sort((a, b) => monthKey(b.date) - monthKey(a.date));
 ---
 
@@ -29,10 +35,16 @@ const certs = [...certifications].sort((a, b) => monthKey(b.date) - monthKey(a.d
         const [a, b] = paint[c.short] ?? ['#ff3d7f', '#8a1f45'];
         return (
           <li>
-            <div class="badge" style={`--a:${a};--b:${b}`}>
-              <span class="short">{c.short}</span>
-              <span class="issuer">{c.issuer}</span>
-            </div>
+            {badgeImg[c.short] ? (
+              <div class="badge-art" style={`--a:${a}`}>
+                <img src={badgeImg[c.short]} alt={`${c.name} badge`} width="208" height="208" loading="lazy" decoding="async" />
+              </div>
+            ) : (
+              <div class="badge" style={`--a:${a};--b:${b}`}>
+                <span class="short">{c.short}</span>
+                <span class="issuer">{c.issuer}</span>
+              </div>
+            )}
             <h2>{c.name}</h2>
             <p class="meta">Earned {fmtMonth(c.date)}{c.credentialId && <> · Credential {c.credentialId}</>}</p>
           </li>
@@ -76,6 +88,26 @@ const certs = [...certifications].sort((a, b) => monthKey(b.date) - monthKey(a.d
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
     background: linear-gradient(160deg, var(--a), var(--b));
     transition: transform 0.4s var(--ease);
+  }
+  .badge-art {
+    width: min(100%, 13rem);
+    aspect-ratio: 1;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-items: center;
+    transition: transform 0.4s var(--ease);
+  }
+  .badge-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(5px 6px 0 rgb(27 27 58 / 0.85));
+  }
+  :global(html[data-time='night']) .badge-art img {
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--a) 70%, transparent));
+  }
+  .wall li:hover .badge-art {
+    transform: rotate(-6deg) scale(1.04);
   }
   .wall li:hover .badge {
     transform: rotate(-6deg) scale(1.04);

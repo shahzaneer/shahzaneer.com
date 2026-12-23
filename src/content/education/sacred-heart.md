@@ -1,5 +1,6 @@
 ---
 school: Sacred Heart Cathedral High School
+logo: /brands/tiles/sacred-heart.svg
 credential: Matriculation, Biological Sciences
 city: Lahore
 start: 2012-08
