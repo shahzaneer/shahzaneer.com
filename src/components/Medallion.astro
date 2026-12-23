@@ -11,7 +11,9 @@ interface Props {
   /** The logo is a full square tile with its own background: fill the plate edge to edge. */
   bleed?: boolean;
 }
-const { name, logo, accent = '#ff3d7f', size = 'md', bleed = false } = Astro.props;
+const { name, logo, accent = '#ff3d7f', size = 'md' } = Astro.props;
+// Square logo tiles (with their own background) fill the plate edge to edge.
+const bleed = Astro.props.bleed ?? /\/brands\/(tiles|community)\//.test(logo ?? '');
 const initials = name
   .replace(/[^A-Za-z0-9 ]/g, ' ')
   .split(/\s+/)

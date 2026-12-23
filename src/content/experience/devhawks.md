@@ -1,5 +1,6 @@
 ---
 company: DevHawks
+logo: /brands/tiles/devhawks.webp
 kind: contract
 employment: Contract · Remote
 roles:

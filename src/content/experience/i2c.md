@@ -27,7 +27,7 @@ highlights:
   - "Built a centralised ELK logging stack from scratch; set up Prometheus and Grafana SLO tracking and alerting."
   - "Delivered L1/L2 incident response for 27+ scrum teams, watching 300+ batch processes, 200+ applications and 100+ web services on RHEL."
 stack: [Kubernetes, OpenShift, ArgoCD, Helm, Kustomize, Vault, External Secrets, TeamCity, SonarQube, Trivy, Ansible, ELK, Prometheus, Grafana, RHEL]
-logo: /brands/i2c.svg
+logo: /brands/tiles/i2c.webp
 accent: '#ff8a1f'
 scene: cluster
 ---

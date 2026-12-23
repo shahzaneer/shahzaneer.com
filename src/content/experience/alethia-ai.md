@@ -19,7 +19,7 @@ highlights:
   - "Built observability with Prometheus, Grafana and Loki."
   - "Delivered the infrastructure behind the Academy and Nadi product launches, and presented the platform to the Prime Minister of Malaysia."
 stack: [AWS, GCP, EKS, Terraform, GitHub Actions, RunPod, Modal, Vast.ai, Semgrep, Trivy, Prometheus, Grafana, Loki]
-logo: /brands/alethia.svg
+logo: /brands/tiles/alethia.webp
 accent: '#22e1ff'
 scene: gpu
 ---
