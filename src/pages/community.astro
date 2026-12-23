@@ -39,6 +39,11 @@ const stories = [
     lines: [get('tedxcui-founder').data.summary, get('tedxcui-mentor').data.summary],
     roles: ['Founder & Organiser, 1st edition', 'Team Mentor, 2nd edition'],
     link: get('tedxcui-founder').data.link,
+    poster: {
+      src: '/brands/community/tedxcui-2023-poster.webp',
+      alt: 'TEDxCUI 2023 poster: "Reviving the thought process", Islamabad, styled as a postage stamp',
+      caption: '1st edition poster, 2023',
+    },
   },
   {
     key: 'aws',
@@ -91,6 +96,12 @@ const stories = [
           {s.lines.map((l) => <p>{l}</p>)}
           {s.link && <a href={s.link} rel="noopener" target="_blank">See the event on ted.com ↗</a>}
         </div>
+        {s.poster && (
+          <figure class="stamp">
+            <img src={s.poster.src} alt={s.poster.alt} width="640" height="640" loading="lazy" decoding="async" />
+            <figcaption>{s.poster.caption}</figcaption>
+          </figure>
+        )}
       </article>
     ))}
   </section>
@@ -225,9 +236,35 @@ const stories = [
     }
     .poster.tedx {
       grid-column: 1 / -1;
-      grid-template-columns: 0.6fr 1.4fr;
+      grid-template-columns: 0.5fr 1.3fr 0.9fr;
       align-items: center;
     }
+  }
+  .stamp {
+    margin: 0.5rem auto 0;
+    max-width: 300px;
+    text-align: center;
+  }
+  .stamp img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transform: rotate(3deg);
+    box-shadow: 6px 7px 0 #1b1b3a;
+    transition: transform 0.4s var(--ease);
+  }
+  .stamp:hover img {
+    transform: rotate(-1deg) scale(1.03);
+  }
+  :global(html[data-time='night']) .stamp img {
+    box-shadow: 0 0 28px rgb(230 43 30 / 0.55);
+  }
+  .stamp figcaption {
+    margin-top: 0.9rem;
+    font: 700 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
   }
   .everything {
     margin-top: clamp(3rem, 8vw, 5rem);
