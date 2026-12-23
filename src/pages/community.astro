@@ -2,11 +2,27 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Medallion from '../components/Medallion.astro';
 import { fmtRange, monthKey } from '../scripts/dates';
 
 const all = (await getCollection('community')).sort(
   (a, b) => monthKey(b.data.end) - monthKey(a.data.end) || monthKey(b.data.start) - monthKey(a.data.start),
 );
+/** Logos from each organisation's LinkedIn page. Organisations without one show an empty slot. */
+const logoFor = (org: string): string | undefined => {
+  const map: [RegExp, string][] = [
+    [/TEDx/, 'tedxcui'],
+    [/AWS Learning Club/, 'aws-club'],
+    [/Google Developer Student Clubs/, 'gdsc'],
+    [/Cloud Native Security Lahore/, 'cnsl'],
+    [/SolutionFest/, 'solutionfest'],
+    [/Industrial Liaison Cell/, 'ilc'],
+    [/Co-Curricular Club/, 'c3'],
+    [/Flutter Islamabad/, 'flutter-isb'],
+  ];
+  const hit = map.find(([re]) => re.test(org));
+  return hit ? `/brands/community/${hit[1]}.webp` : undefined;
+};
 const get = (id: string) => all.find((c) => c.id === id)!;
 
 /** The big stories. Words are drawn from the entries themselves. */
@@ -61,36 +77,8 @@ const stories = [
   <section class="wrap posters" aria-label="Highlights">
     {stories.map((s) => (
       <article class:list={['poster', s.key]} style={`--c:${s.colour}`}>
-        <div class="art" aria-hidden="true">
-          {s.key === 'tedx' && (
-            <svg viewBox="0 0 200 160">
-              <path class="beam" d="M60 0 L20 150 L100 150Z M140 0 L100 150 L180 150Z" />
-              <ellipse class="stage" cx="100" cy="148" rx="90" ry="10" />
-              <text x="100" y="112" text-anchor="middle" class="big">x2</text>
-            </svg>
-          )}
-          {s.key === 'aws' && (
-            <svg viewBox="0 0 200 160">
-              <path class="cloud" d="M52 120 Q14 120 16 92 Q18 66 48 68 Q52 32 92 30 Q126 28 138 56 Q154 44 172 54 Q190 64 186 84 Q206 90 202 106 Q198 120 178 120 Z" />
-              <path class="up" d="M100 108 L100 64 M84 80 L100 64 L116 80" />
-            </svg>
-          )}
-          {s.key === 'gdsc' && (
-            <svg viewBox="0 0 200 160">
-              <path class="brk" d="M70 40 L30 80 L70 120 M130 40 L170 80 L130 120" />
-              <circle class="dot" cx="100" cy="80" r="10" />
-            </svg>
-          )}
-          {s.key === 'cncf' && (
-            <svg viewBox="-80 -80 160 160">
-              <circle class="ring" r="52" />
-              {Array.from({ length: 7 }, (_, k) => {
-                const a = (k / 7) * Math.PI * 2 - Math.PI / 2;
-                return <path class="spoke" d={`M${Math.cos(a) * 14} ${Math.sin(a) * 14} L${Math.cos(a) * 66} ${Math.sin(a) * 66}`} />;
-              })}
-              <circle class="hub" r="14" />
-            </svg>
-          )}
+        <div class="badge-wrap">
+          <Medallion name={s.title} logo={logoFor(s.title)} accent={s.colour} size="lg" bleed />
         </div>
         <div class="copy">
           <p class="kicker">{s.kicker}</p>
@@ -108,8 +96,9 @@ const stories = [
     <ol class="list">
       {all.map((c) => (
         <li>
-          <p class="when">{fmtRange(c.data.start, c.data.end)}</p>
+          <Medallion name={c.data.org} logo={logoFor(c.data.org)} accent="var(--accent)" size="sm" bleed />
           <div>
+            <p class="when">{fmtRange(c.data.start, c.data.end)}</p>
             <h3>{c.data.role} <span>· {c.data.org}</span></h3>
             <p>{c.data.summary}</p>
           </div>
@@ -269,9 +258,17 @@ const stories = [
     margin: 0;
     color: var(--ink-soft);
   }
-  @media (min-width: 760px) {
-    .list li {
-      grid-template-columns: 12rem 1fr;
-    }
+  .list li {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.2rem 1.2rem;
+  }
+  .badge-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .poster .art svg {
+    width: min(100%, 150px);
+    opacity: 0.55;
   }
 </style>
