@@ -1,0 +1,89 @@
+/*
+ * Calm day mode (preview branch only).
+ * Rule: colour on the frame, calm in the content.
+ * The hero skyline, header scallop and footer keep their full truck-art colour.
+ * Content areas use cream surfaces, one accent per element and neutral shadows.
+ * Night mode is untouched: every rule here is scoped to data-time='day'.
+ */
+
+:root[data-time='day'] {
+  --bg: #fdf7ea;
+  --bg-raised: #fffdf7;
+  --bg-sunk: #f6eedb;
+  --line-soft: #eadfc6;
+  --calm-shadow: 3px 3px 0 rgb(27 27 58 / 0.16);
+  --calm-shadow-hover: 4px 6px 0 rgb(27 27 58 / 0.2);
+}
+
+/* Section titles: one solid underline instead of a rainbow */
+:root[data-time='day'] .paint-title::after {
+  background: var(--accent);
+  height: 0.1em;
+  opacity: 0.85;
+}
+
+/* Kicker plates: outlined, not yellow blocks */
+:root[data-time='day'] .plate {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid currentColor;
+}
+
+/* Diamond divider under page headings: one colour, quieter */
+:root[data-time='day'] .tile-rule {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M16 4l4 4-4 4-4-4z' fill='%23d62839'/%3E%3Ccircle cx='0' cy='8' r='1.6' fill='%23d62839'/%3E%3Ccircle cx='32' cy='8' r='1.6' fill='%23d62839'/%3E%3C/svg%3E");
+  opacity: 0.45;
+}
+
+/* Logo medallions: petals in the organisation's own colour only */
+:root[data-time='day'] .medal .ring ellipse {
+  fill: var(--acc);
+  opacity: 0.75;
+}
+
+/* Home: section signs become cream cards with a coloured top edge */
+:root[data-time='day'] .sign {
+  background: var(--bg-raised);
+  border: 1.5px solid var(--line-soft);
+  border-top: 6px solid var(--c);
+  box-shadow: var(--calm-shadow);
+}
+:root[data-time='day'] .sign:hover {
+  box-shadow: var(--calm-shadow-hover);
+}
+:root[data-time='day'] .sign span {
+  color: var(--ink-soft);
+}
+
+/* Home company tiles, case-study cards, community posters: neutral shadows */
+:root[data-time='day'] .firm,
+:root[data-time='day'] .cases a {
+  border: 1.5px solid var(--line-soft);
+  border-top: 4px solid var(--acc, var(--accent));
+  box-shadow: var(--calm-shadow);
+}
+:root[data-time='day'] .firm:hover,
+:root[data-time='day'] .cases a:hover {
+  box-shadow: var(--calm-shadow-hover);
+}
+:root[data-time='day'] .poster {
+  border: 1.5px solid var(--line-soft);
+  border-top: 6px solid var(--c);
+  box-shadow: var(--calm-shadow);
+}
+:root[data-time='day'] .poster::before {
+  display: none;
+}
+
+/* Cards in general: lighter outline and shadow */
+:root[data-time='day'] .card {
+  border-color: var(--line-soft);
+  box-shadow: var(--calm-shadow);
+}
+
+/* Social badges: no dotted gold ring */
+:root[data-time='day'] .social a {
+  outline: 0;
+  box-shadow: var(--calm-shadow);
+  border-width: 2px;
+}
