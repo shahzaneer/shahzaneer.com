@@ -10,7 +10,15 @@ import { experienceChapters } from '../scripts/chapters';
 import { fmtRange } from '../scripts/dates';
 
 const jobs = await experienceChapters();
-const now = jobs.slice(0, 2);
+/** One short phrase per company for the home page. The detail lives on each chapter page. */
+const phrase: Record<string, string> = {
+  'alethia-ai': 'GPU & AI infrastructure, EKS, FinOps',
+  i2c: '35+ PCI DSS Kubernetes clusters',
+  buildables: 'Taught Cloud & DevOps',
+  devhawks: 'Backend, MLOps & CI/CD',
+  bytewise: 'Taught Flutter',
+  arbisoft: 'Software engineering intern',
+};
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const signs = [
@@ -58,23 +66,23 @@ const personLd = {
   </section>
 
   <section class="section wrap" aria-labelledby="now">
-    <p class="plate">Right now</p>
-    <h2 id="now" class="paint-title">Where I work</h2>
-    <div class="grid grid-2 now">
-      {now.map((j) => (
-        <article class="card job" style={`--acc:${j.accent}`}>
-          <div class="job-top">
-            <Medallion name={j.name} logo={j.logo} accent={j.accent} />
-            <div>
-              <p class="when">{fmtRange(j.start, j.end)}</p>
-              <h3>{j.name}</h3>
-              <p class="role">{j.title}</p>
-            </div>
-          </div>
-          <ul>{j.highlights.slice(0, 3).map((h) => <li>{h}</li>)}</ul>
-          <a href={`/journey/${j.slug}`}>Open the {j.name} chapter →</a>
-        </article>
+    <p class="plate">Newest first</p>
+    <h2 id="now" class="paint-title">Where I've worked</h2>
+    <ul class="firms">
+      {jobs.map((j) => (
+        <li>
+          <a class="firm" href={`/journey/${j.slug}`} style={`--acc:${j.accent}`}>
+            <Medallion name={j.name} logo={j.logo} accent={j.accent} size="md" />
+            <strong>{j.name}</strong>
+            <span class="what">{phrase[j.slug] ?? j.title}</span>
+            <span class="yrs">{fmtRange(j.start, j.end)}</span>
+          </a>
+        </li>
       ))}
+    </ul>
+    <div class="row-ctas">
+      <a class="btn btn-primary" href="/experience">See my experience</a>
+      <a class="btn btn-ghost" href={site.resumePdf} download>Download resume</a>
     </div>
   </section>
 
@@ -119,6 +127,62 @@ const personLd = {
 </Base>
 
 <style>
+  .firms {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  }
+  .firm {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 1.1rem 0.8rem 1rem;
+    text-align: center;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg-raised);
+    border: 2.5px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--acc);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  }
+  .firm:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 6px 8px 0 var(--acc);
+  }
+  :global(html[data-time='night']) .firm {
+    border: 1.5px solid color-mix(in srgb, var(--acc) 60%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--acc) 22%, transparent);
+  }
+  .firm strong {
+    margin-top: 0.5rem;
+    font: 850 1.35rem/1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .firm .what {
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+  .firm .yrs {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font: 700 0.72rem var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .row-ctas {
+    margin-top: 1.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
   /* number plates */
   .proof {
     position: relative;
@@ -188,48 +252,6 @@ const personLd = {
     .stats {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
-  }
-
-  .now {
-    margin-top: 1.6rem;
-  }
-  .job {
-    border-top: 8px solid var(--acc);
-  }
-  .job-top {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  .when {
-    margin: 0 0 0.2rem;
-    font: 700 0.8rem var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .job h3 {
-    font-size: clamp(1.8rem, 4.5vw, 2.4rem);
-    margin: 0;
-  }
-  .job .role {
-    margin: 0.2rem 0 0;
-    font-weight: 750;
-    color: var(--accent);
-  }
-  .job ul {
-    padding-left: 1.2rem;
-    margin: 1rem 0;
-  }
-  .job li {
-    margin-bottom: 0.45rem;
-  }
-  .job li::marker {
-    content: '◆  ';
-    color: var(--acc);
-  }
-  .job a {
-    font-weight: 750;
   }
 
   .services {
