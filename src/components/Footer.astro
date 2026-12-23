@@ -1,14 +1,7 @@
 ---
 import { site } from '../data/site';
+import SocialLinks from './SocialLinks.astro';
 const year = new Date().getFullYear();
-const socials = [
-  { href: site.links.linkedin, label: 'LinkedIn' },
-  { href: site.links.github, label: 'GitHub' },
-  { href: site.links.medium, label: 'Medium' },
-  { href: site.links.leetcode, label: 'LeetCode' },
-  { href: site.links.twitter, label: 'X / Twitter' },
-  { href: site.links.instagram, label: 'Instagram' },
-];
 const sections = [
   { href: '/services', label: 'Services' },
   { href: '/experience', label: 'Experience' },
@@ -55,12 +48,8 @@ const sections = [
       </ul>
     </nav>
     <nav aria-label="Elsewhere">
-      <p class="col-title">Elsewhere</p>
-      <ul>
-        {socials.map((s) => (
-          <li><a href={s.href} rel="me noopener" target="_blank">{s.label}</a></li>
-        ))}
-      </ul>
+      <p class="col-title">Find me on</p>
+      <SocialLinks />
     </nav>
   </div>
   <div class="wrap base muted">
@@ -202,9 +191,6 @@ const sections = [
     }
     .cols {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    ul:not(.cols) {
-      flex-direction: column;
     }
   }
 </style>

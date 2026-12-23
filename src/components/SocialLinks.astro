@@ -1,0 +1,90 @@
+---
+/**
+ * Social links as painted truck-art badges (day) and neon signs (night).
+ * Icons: Simple Icons (CC0), drawn at build time. LinkedIn is drawn by hand (not in Simple Icons).
+ */
+import { siGithub, siMedium, siLeetcode, siX, siInstagram, siWhatsapp } from 'simple-icons';
+import { site } from '../data/site';
+
+interface Props {
+  size?: 'md' | 'lg';
+}
+const { size = 'md' } = Astro.props;
+
+const linkedinPath =
+  'M4 8.5h4V21H4zM6 2.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM10 8.5h3.8v1.8c.6-1 1.9-2.1 4-2.1 4.2 0 4.9 2.7 4.9 6.3V21h-4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H10z';
+
+const links = [
+  { label: 'LinkedIn', href: site.links.linkedin, path: linkedinPath, day: '#0a66c2', night: '#4da3ff' },
+  { label: 'GitHub', href: site.links.github, path: siGithub.path, day: '#1b1b3a', night: '#ffffff' },
+  { label: 'Medium', href: site.links.medium, path: siMedium.path, day: '#1b1b3a', night: '#ffffff' },
+  { label: 'LeetCode', href: site.links.leetcode, path: siLeetcode.path, day: '#e8890c', night: '#ffa116' },
+  { label: 'X (Twitter)', href: site.links.twitter, path: siX.path, day: '#1b1b3a', night: '#ffffff' },
+  { label: 'Instagram', href: site.links.instagram, path: siInstagram.path, day: '#e1306c', night: '#ff3d8b' },
+  { label: 'WhatsApp', href: site.whatsapp, path: siWhatsapp.path, day: '#128c4a', night: '#25d366' },
+];
+---
+
+<ul class:list={['social', size]}>
+  {links.map((l) => (
+    <li>
+      <a href={l.href} rel="me noopener" target="_blank" aria-label={`${l.label} (opens in a new tab)`} title={l.label} style={`--day:${l.day};--night:${l.night}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={l.path}></path></svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .social {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  a {
+    --s: 50px;
+    display: grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: var(--day);
+    color: #fff;
+    border: 3px solid #1b1b3a;
+    box-shadow: 3px 3px 0 #1b1b3a;
+    outline: 3px dotted #ffb703;
+    outline-offset: 3px;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  }
+  .lg a {
+    --s: 60px;
+  }
+  a:hover {
+    transform: rotate(-10deg) scale(1.08);
+    box-shadow: 5px 5px 0 #1b1b3a;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--focus);
+  }
+  svg {
+    width: 46%;
+    height: 46%;
+    fill: currentColor;
+  }
+  :global(html[data-time='night']) a {
+    background: rgb(11 15 42 / 0.6);
+    color: var(--night);
+    border: 2px solid var(--night);
+    outline: 0;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--night) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--night) 18%, transparent);
+  }
+  :global(html[data-time='night']) svg {
+    filter: drop-shadow(0 0 4px var(--night));
+  }
+  :global(html[data-time='night']) a:hover {
+    box-shadow: 0 0 26px color-mix(in srgb, var(--night) 70%, transparent), inset 0 0 12px color-mix(in srgb, var(--night) 25%, transparent);
+  }
+</style>

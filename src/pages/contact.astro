@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { site } from '../data/site';
+import SocialLinks from '../components/SocialLinks.astro';
 ---
 
 <Base title="Contact" description="Contact Shahzaneer Ahmed about cloud, DevOps, security, AI infrastructure or compliance work, full-time roles or freelance projects.">
@@ -35,10 +36,17 @@ import { site } from '../data/site';
       </li>
     </ul>
     <p class="note muted">{site.availability} Based in {site.location}, {site.timezone}.</p>
+    <div class="elsewhere">
+      <p class="eyebrow">Find me on</p>
+      <SocialLinks size="lg" />
+    </div>
   </section>
 </Base>
 
 <style>
+  .elsewhere {
+    margin-top: 2.2rem;
+  }
   .ways {
     list-style: none;
     padding: 0;
