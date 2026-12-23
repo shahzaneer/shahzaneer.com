@@ -69,6 +69,11 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
   .p2 {
     fill: #19c37d;
   }
+  /* By day, the petals take the organisation's own colour. */
+  :global(html[data-time='day']) .ring ellipse {
+    fill: var(--acc);
+    opacity: 0.75;
+  }
   .plate-in {
     position: absolute;
     inset: 14%;
