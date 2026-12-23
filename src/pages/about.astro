@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, guidingLine, interests, aspirations, certifications, courses, studying } from '../data/site';
+import { fmtMonth } from '../scripts/dates';
+
+const principles = [
+  { t: 'Boring is a feature', d: 'Infrastructure should be repeatable, observable, recoverable and secure, and designed before it is scaled. If nobody has to think about it, it is working.' },
+  { t: 'Security belongs in the delivery path', d: 'Not bolted on after an incident. When the secure way is also the easy way, teams take it without being asked.' },
+  { t: 'Recovery you have not drilled is a hope', d: 'Backups, failover and runbooks only count once you have used them under pressure, on purpose, before you need to.' },
+  { t: 'Agents get the same rules as people', d: 'Least privilege, approval for anything destructive, and an audit trail. AI that can change production has to earn it.' },
+];
+---
+
+<Base title="About" description="About Shahzaneer Ahmed: a cloud, DevOps and security engineer who builds the systems behind the systems. How he works, what he believes and what he is working towards.">
+  <PageHead eyebrow="About" title="I build the systems behind the systems">
+    <div class="intro">
+      <p class="lede">
+        I'm Shahzaneer. For more than three years I have built and run the platforms other engineers ship on: Kubernetes clusters for a global payments company, and the cloud and GPU platform of an AI lab, where I am the lead infrastructure engineer.
+      </p>
+      <p>
+        My work sits where cloud, DevOps, security and AI meet. I am happiest when a messy, manual, risky process becomes something automated, audited and quietly reliable.
+      </p>
+    </div>
+  </PageHead>
+
+  <section class="wrap section-tight" aria-labelledby="how">
+    <h2 id="how">How I work</h2>
+    <ul class="grid grid-2 principles">
+      {principles.map((p, i) => (
+        <li class="card">
+          <span class="n" aria-hidden="true">0{i + 1}</span>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section-tight" aria-labelledby="line">
+    <figure class="line card">
+      <blockquote>
+        <p class="urdu" lang="ur" dir="rtl">{guidingLine.urdu}</p>
+        <p class="en">{guidingLine.english}</p>
+      </blockquote>
+      <figcaption id="line">{guidingLine.source}, a line I try to live by</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap section-tight two" aria-labelledby="beyond">
+    <div>
+      <h2 id="beyond">Beyond the terminal</h2>
+      <p>
+        Long before my first production cluster, I was building communities. I founded TEDxCUI, led my university's Google Developer Student Club to best computing club on campus, helped start its first AWS cloud club, and have taught 30+ fellows cloud, DevOps and mobile development.
+      </p>
+      <p>Outside work:</p>
+      <ul class="dots">{interests.map((i) => <li>{i}</li>)}</ul>
+      <p><a href="/journey">The full journey, from primary school on →</a></p>
+    </div>
+    <div>
+      <h2>What I'm working towards</h2>
+      <p>{aspirations.goal}</p>
+      <ul class="dots">{aspirations.focus.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap section-tight" aria-labelledby="certs">
+    <h2 id="certs">Certifications</h2>
+    <ul class="grid grid-3 certs">
+      {certifications.map((c) => (
+        <li class="card cert">
+          <p class="cert-date">{fmtMonth(c.date)}</p>
+          <h3>{c.name}</h3>
+          <p class="muted">{c.issuer}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="muted small">Studying for: {studying.join(', ')}. Courses completed: {courses.map((c) => c.name).join('; ')}.</p>
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="card cta">
+      <h2>Let's talk</h2>
+      <p>{site.availability} I'm based in {site.location} ({site.timezone}) and used to working across time zones.</p>
+      <a class="btn btn-primary" href="/contact">Get in touch</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    max-width: 44rem;
+  }
+  .intro p:not(.lede) {
+    color: var(--ink-soft);
+  }
+  .section-tight {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .principles,
+  .certs {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+  }
+  .principles .n {
+    font: 600 0.9rem var(--font-display);
+    color: var(--accent);
+  }
+  .principles h3 {
+    margin: 0.3rem 0 0.4rem;
+  }
+  .principles p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .line {
+    text-align: center;
+    margin: 0;
+    padding: clamp(2rem, 6vw, 3.5rem) 1.5rem;
+    background:
+      radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--marigold) 14%, transparent), transparent 60%),
+      var(--bg-raised);
+  }
+  .line blockquote {
+    margin: 0;
+  }
+  .urdu {
+    font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+    font-size: clamp(1.7rem, 5vw, 2.6rem);
+    line-height: 2.1;
+    margin: 0;
+    color: var(--ink);
+  }
+  .en {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+    color: var(--ink-soft);
+    margin: 0.5rem 0 0;
+  }
+  .line figcaption {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .two {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 860px) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+  .two p {
+    color: var(--ink-soft);
+  }
+  .dots {
+    padding-left: 1.2rem;
+  }
+  .dots li {
+    margin-bottom: 0.4rem;
+  }
+  .dots li::marker {
+    color: var(--accent);
+  }
+  .cert-date {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 0.3rem;
+  }
+  .cert h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+  }
+  .cert p {
+    margin: 0;
+  }
+  .small {
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  .cta {
+    text-align: center;
+  }
+  .cta p {
+    color: var(--ink-soft);
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { fmtMonth } from '../../scripts/dates';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work', (e) => !e.data.draft);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const i = all.findIndex((e) => e.id === entry.id);
+const next = all[(i + 1) % all.length];
+---
+
+<Base title={d.title} description={d.summary}>
+  <article>
+    <header class="wrap head">
+      <p class="eyebrow"><a href="/work">Work</a> · {d.context}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      {d.metrics.length > 0 && (
+        <ul class="metrics">
+          {d.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+        </ul>
+      )}
+      <ul class="chips">{d.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+    </header>
+    <div class="wrap">
+      <div class="prose">
+        <Content />
+        <p class="muted small">{d.kind === 'professional' ? `Work at ${d.company}, up to ${fmtMonth(d.date)}. Shared without client names, internal hostnames or architecture details.` : `Side project, ${fmtMonth(d.date)}.`}</p>
+      </div>
+      <nav class="next" aria-label="More case studies">
+        <a class="card" href={`/work/${next.id}`}>
+          <span class="muted">Next case study</span>
+          <strong>{next.data.title} →</strong>
+        </a>
+        <a class="btn btn-primary" href="/contact">Talk about your project</a>
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(2.5rem, 7vw, 5rem);
+    padding-bottom: 1.5rem;
+  }
+  .eyebrow a {
+    color: inherit;
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    max-width: 22ch;
+  }
+  .metrics {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.2rem;
+  }
+  .metrics li {
+    display: grid;
+    border-left: 3px solid var(--accent);
+    padding-left: 0.8rem;
+  }
+  .metrics strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.1rem);
+    line-height: 1.1;
+  }
+  .metrics span {
+    color: var(--ink-faint);
+    font-size: 0.9rem;
+  }
+  .small {
+    font-size: 0.9rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .next {
+    display: grid;
+    gap: 1rem;
+    max-width: 42rem;
+    margin-top: 2.5rem;
+  }
+  .next .card {
+    display: grid;
+    gap: 0.25rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .next .card:hover {
+    border-color: var(--accent);
+  }
+  .next .btn {
+    justify-self: start;
+  }
+</style>

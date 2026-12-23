@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+---
+
+<a class="card case" href={`/work/${entry.id}`}>
+  <p class="ctx">{d.context}</p>
+  <h3>{d.title}</h3>
+  <p class="sum">{d.summary}</p>
+  {d.metrics.length > 0 && (
+    <ul class="metrics">
+      {d.metrics.slice(0, 3).map((m) => (
+        <li><strong>{m.value}</strong><span>{m.label}</span></li>
+      ))}
+    </ul>
+  )}
+  <span class="more">Read the case study <span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .case {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), border-color 0.25s;
+  }
+  .case:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .ctx {
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-size: clamp(1.2rem, 2.6vw, 1.4rem);
+  }
+  .sum {
+    color: var(--ink-soft);
+  }
+  .metrics {
+    list-style: none;
+    padding: 0.9rem 0 0;
+    margin: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    border-top: 1px dashed var(--line);
+  }
+  .metrics li {
+    display: grid;
+  }
+  .metrics strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+  .metrics span {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  .more {
+    margin-top: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>

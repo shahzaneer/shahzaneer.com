@@ -1,0 +1,193 @@
+---
+/**
+ * Day/night toggle + season picker. Without JavaScript these are hidden and the
+ * site simply uses the default theme.
+ */
+const seasons = [
+  { id: 'winter', label: 'Winter', hint: 'Smog' },
+  { id: 'spring', label: 'Spring', hint: 'Kites' },
+  { id: 'monsoon', label: 'Monsoon', hint: 'Rain' },
+  { id: 'summer', label: 'Summer', hint: 'Birds and fireflies' },
+];
+---
+
+<div class="theme-controls" data-theme-controls>
+  <button class="tc-btn time" type="button" data-time-toggle aria-label="Switch to night">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor"></circle>
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
+      </g>
+    </svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"></path>
+    </svg>
+  </button>
+
+  <details class="season">
+    <summary class="tc-btn" aria-label="Choose a season">
+      <span data-season-label>Season</span>
+      <svg viewBox="0 0 12 12" aria-hidden="true" class="caret"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+    </summary>
+    <div class="menu" role="group" aria-label="Season">
+      {seasons.map((s) => (
+        <button type="button" data-season={s.id}>
+          <span>{s.label}</span><small>{s.hint}</small>
+        </button>
+      ))}
+      <button type="button" data-season="auto" class="auto"><span>Match my clock</span></button>
+    </div>
+  </details>
+</div>
+
+<style>
+  .theme-controls {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  :global(html[data-js='on']) .theme-controls {
+    display: flex;
+  }
+  .tc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 0.7rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: 600 0.88rem/1 var(--font-body);
+    cursor: pointer;
+    list-style: none;
+  }
+  .tc-btn::-webkit-details-marker {
+    display: none;
+  }
+  .time {
+    justify-content: center;
+    padding: 0;
+  }
+  .time svg {
+    width: 20px;
+    height: 20px;
+  }
+  .moon {
+    display: none;
+  }
+  :global(html[data-time='night']) .time .sun {
+    display: none;
+  }
+  :global(html[data-time='night']) .time .moon {
+    display: block;
+  }
+  :global(html[data-time='day']) .time {
+    color: #c27c00;
+  }
+  :global(html[data-time='night']) .time {
+    color: #ffe39a;
+  }
+  .caret {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.2s;
+  }
+  .season[open] .caret {
+    transform: rotate(180deg);
+  }
+  .season {
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 60;
+    width: 13.5rem;
+    padding: 0.35rem;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: grid;
+    gap: 2px;
+  }
+  .menu button {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: 550 0.97rem/1.2 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu button small {
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+  }
+  .menu button:hover,
+  .menu button[aria-pressed='true'] {
+    background: var(--bg-sunk);
+  }
+  .menu button[aria-pressed='true'] span::before {
+    content: '● ';
+    color: var(--accent);
+  }
+  .menu .auto {
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+    color: var(--ink-soft);
+  }
+</style>
+
+<script>
+  import { setTheme, getTheme } from '../scripts/theme';
+
+  const labels: Record<string, string> = { winter: 'Winter', spring: 'Spring', monsoon: 'Monsoon', summer: 'Summer' };
+
+  function sync() {
+    const { time, season } = getTheme();
+    document.querySelectorAll<HTMLElement>('[data-theme-controls]').forEach((root) => {
+      const t = root.querySelector<HTMLButtonElement>('[data-time-toggle]');
+      if (t) t.setAttribute('aria-label', time === 'day' ? 'Switch to night' : 'Switch to day');
+      const l = root.querySelector('[data-season-label]');
+      if (l) l.textContent = labels[season] ?? 'Season';
+      root.querySelectorAll<HTMLButtonElement>('.menu [data-season]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.season === season));
+      });
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-theme-controls]').forEach((root) => {
+    root.querySelector('[data-time-toggle]')?.addEventListener('click', () => {
+      setTheme({ time: getTheme().time === 'day' ? 'night' : 'day' });
+    });
+    root.querySelectorAll<HTMLButtonElement>('.menu [data-season]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const s = b.dataset.season!;
+        setTheme(s === 'auto' ? { auto: true } : { season: s as never });
+        b.closest('details')?.removeAttribute('open');
+      });
+    });
+  });
+
+  // close the season menu when clicking elsewhere
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.season[open]').forEach((d) => {
+      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+    });
+  });
+
+  window.addEventListener('themechange', sync);
+  sync();
+</script>

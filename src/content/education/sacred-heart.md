@@ -1,0 +1,10 @@
+---
+school: Sacred Heart Cathedral High School
+credential: Matriculation, Biological Sciences
+city: Lahore
+start: 2012-08
+end: 2018-08
+grade: 96%
+highlights:
+  - "The school's highest-ever scorer in the board examinations."
+---

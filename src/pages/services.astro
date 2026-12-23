@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { site } from '../data/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Services" description="Cloud and DevOps platforms, Kubernetes, cloud security, AI and LLM security, compliance-ready infrastructure and FinOps, by Shahzaneer Ahmed.">
+  <PageHead
+    eyebrow="Services"
+    title="What I can do for your team"
+    lede="I work with startups and established teams, full-time or on a project. Every area below is backed by production work, not just certificates."
+  />
+
+  <section class="wrap">
+    <ul class="list grid grid-2">
+      {services.map((s) => (
+        <li class="card service" id={s.id}>
+          <ServiceIcon name={s.data.icon} />
+          <h2>{s.data.title}</h2>
+          <p class="short">{s.data.short}</p>
+          <h3 class="sub">I can help with</h3>
+          <ul class="ticks">
+            {s.data.helpWith.map((h) => <li>{h}</li>)}
+          </ul>
+          <h3 class="sub">Proof</h3>
+          <ul class="proof">
+            {s.data.proof.map((p) => <li>{p}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap cta-band">
+    <div class="card cta">
+      <h2>Have something in mind?</h2>
+      <p>Tell me what you are building or what is keeping you up at night. I reply to every message.</p>
+      <div class="row">
+        <a class="btn btn-primary" href={`mailto:${site.email}?subject=Project%20enquiry`}>Email me</a>
+        <a class="btn btn-ghost" href={site.whatsapp} rel="noopener" target="_blank">Message on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .service h2 {
+    font-size: clamp(1.35rem, 3vw, 1.65rem);
+    margin: 0.9rem 0 0.4rem;
+  }
+  .short {
+    color: var(--ink-soft);
+  }
+  .sub {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 1.2rem 0 0.5rem;
+  }
+  .ticks,
+  .proof {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ticks li,
+  .proof li {
+    position: relative;
+    padding-left: 1.5rem;
+    line-height: 1.5;
+  }
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.55em;
+    width: 0.55rem;
+    height: 0.55rem;
+    transform: rotate(45deg);
+    background: var(--accent-2);
+  }
+  .proof li {
+    color: var(--ink-soft);
+  }
+  .proof li::before {
+    content: '✓';
+    position: absolute;
+    left: 0.1rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cta-band {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .cta {
+    text-align: center;
+    padding: clamp(2rem, 5vw, 3rem);
+  }
+  .cta p {
+    color: var(--ink-soft);
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+</style>

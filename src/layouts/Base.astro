@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Home page uses a full-bleed hero and handles its own header spacing. */
+  bleed?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = `${site.name}: ${site.role}. ${site.tagline}`,
+  bleed = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en" data-time="day" data-season="winter">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#061a22" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Pick day/night and season before first paint, so there is no flash. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem('sz-theme') || '{}') || {};
+        } catch (e) {}
+        var now = new Date();
+        var h = now.getHours();
+        var m = now.getMonth() + 1;
+        var autoTime = h >= 6 && h < 18 ? 'day' : 'night';
+        var autoSeason = m >= 10 || m <= 2 ? 'winter' : m <= 4 ? 'spring' : m <= 6 ? 'summer' : 'monsoon';
+        d.dataset.time = saved.time || autoTime;
+        d.dataset.season = saved.season || autoSeason;
+        d.dataset.js = 'on';
+      })();
+    </script>
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class={bleed ? 'is-bleed' : ''}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={bleed} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

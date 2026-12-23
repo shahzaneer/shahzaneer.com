@@ -1,0 +1,243 @@
+---
+import Skyline from './Skyline.astro';
+import { site, certifications } from '../data/site';
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="orb" aria-hidden="true"></div>
+  <div class="scene">
+    <Skyline />
+  </div>
+  <canvas class="play" aria-hidden="true" data-play></canvas>
+
+  <div class="copy wrap" data-hero-copy>
+    <p class="eyebrow">{certifications.map((c) => c.short).join(' · ')} certified</p>
+    <h1 id="hero-title">{site.name}</h1>
+    <p class="role">{site.role}</p>
+    <p class="tagline">{site.tagline}</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="/contact">Work with me</a>
+      <a class="btn btn-ghost" href="/work">See my work</a>
+    </div>
+    <p class="skip"><a href="/cv">Skip to the facts: read my CV →</a></p>
+  </div>
+
+  <p class="hint" data-play-hint aria-live="polite"></p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow: hidden;
+    touch-action: pan-y;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 52%, var(--sky-c) 100%);
+    transition: background 0.8s;
+
+    /* DAY skies by season */
+    --sky-a: #8cc5d9;
+    --sky-b: #cfe8ee;
+    --sky-c: #f6e3c4;
+  }
+  :global(html[data-season='winter']) .hero {
+    --sky-a: #b8c4c4;
+    --sky-b: #d8d4c8;
+    --sky-c: #ead7b6;
+  }
+  :global(html[data-season='spring']) .hero {
+    --sky-a: #74bddb;
+    --sky-b: #c3e5ee;
+    --sky-c: #f4eed6;
+  }
+  :global(html[data-season='monsoon']) .hero {
+    --sky-a: #9aa6ae;
+    --sky-b: #b5bec2;
+    --sky-c: #c9cbc2;
+  }
+  :global(html[data-season='summer']) .hero {
+    --sky-a: #5fb0d8;
+    --sky-b: #b4e0ef;
+    --sky-c: #fbe6ae;
+  }
+  /* NIGHT skies */
+  :global(html[data-time='night']) .hero {
+    --sky-a: #020b16;
+    --sky-b: #0a2740;
+    --sky-c: #1d3b52;
+  }
+  :global(html[data-time='night'][data-season='winter']) .hero {
+    --sky-a: #060d16;
+    --sky-b: #1a2533;
+    --sky-c: #3b3843;
+  }
+  :global(html[data-time='night'][data-season='monsoon']) .hero {
+    --sky-a: #070d13;
+    --sky-b: #131d26;
+    --sky-c: #243039;
+  }
+  :global(html[data-time='night'][data-season='summer']) .hero {
+    --sky-a: #030b1a;
+    --sky-b: #0c2a4a;
+    --sky-c: #2a3f58;
+  }
+
+  /* sun / moon */
+  .orb {
+    position: absolute;
+    z-index: 0;
+    top: clamp(5.5rem, 16vh, 9rem);
+    right: clamp(1.5rem, 12vw, 12rem);
+    width: clamp(52px, 8vw, 96px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #fff6d8 0 55%, #ffd77a 70%, #ffb81c 100%);
+    box-shadow: 0 0 60px 20px rgb(255 214 120 / 0.45);
+    transition: all 0.8s var(--ease);
+  }
+  :global(html[data-season='winter']) .orb {
+    background: radial-gradient(circle, #fff3dc 0 60%, #f1d7a8 100%);
+    box-shadow: 0 0 80px 30px rgb(240 220 180 / 0.5);
+    opacity: 0.8;
+  }
+  :global(html[data-season='monsoon']) .orb {
+    opacity: 0.25;
+  }
+  :global(html[data-time='night']) .orb {
+    background: transparent;
+    box-shadow: inset -14px 8px 0 1px #f4ecd2;
+    filter: drop-shadow(0 0 16px rgb(244 236 210 / 0.45));
+    opacity: 1;
+    transform: rotate(-20deg);
+  }
+
+  :global(html[data-time='night'][data-season='monsoon']) .orb {
+    opacity: 0.2;
+  }
+
+  .scene {
+    position: relative;
+    z-index: 1;
+    order: 2;
+    flex: 1 1 auto;
+    min-height: clamp(250px, 44vh, 560px);
+    margin-top: -2rem;
+  }
+  .scene :global(svg) {
+    position: absolute;
+    inset: 0;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .copy {
+    position: relative;
+    z-index: 3;
+    order: 1;
+    padding-top: calc(5.5rem + env(safe-area-inset-top));
+    pointer-events: none;
+  }
+  .copy > * {
+    pointer-events: auto;
+  }
+  .copy .eyebrow {
+    color: var(--accent);
+  }
+  h1 {
+    margin-bottom: 0.1em;
+  }
+  .role {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3.2vw, 1.9rem);
+    font-weight: 500;
+    font-style: italic;
+    margin: 0 0 0.6rem;
+    color: var(--ink);
+  }
+  .tagline {
+    max-width: 34rem;
+    font-size: clamp(1.02rem, 2vw, 1.15rem);
+    color: var(--ink-soft);
+  }
+  :global(html[data-time='day']) .tagline {
+    color: #2f3f45;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.3rem 0 0.6rem;
+  }
+  :global(html[data-time='day']) .btn-ghost {
+    background: rgb(255 250 242 / 0.55);
+  }
+  :global(html[data-time='night']) .btn-ghost {
+    background: rgb(6 26 34 / 0.45);
+  }
+  .skip {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .skip a {
+    color: var(--ink);
+    font-weight: 550;
+  }
+
+  .hint {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    margin: 0;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    line-height: 1.35;
+    text-align: center;
+    color: #fdf8ee;
+    background: rgb(8 30 38 / 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+  .hint:empty {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .copy {
+      padding-top: calc(7rem + env(safe-area-inset-top));
+    }
+    .scene {
+      margin-top: -6rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .orb {
+      top: 10.5rem;
+      right: 1.4rem;
+      width: 46px;
+    }
+  }
+</style>
+
+<script>
+  import { startPlay } from '../scripts/play';
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-play]');
+  const hint = document.querySelector<HTMLElement>('[data-play-hint]');
+  if (hero && canvas) {
+    const go = () => startPlay(hero, canvas, hint);
+    'requestIdleCallback' in window ? (window as any).requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300);
+  }
+</script>

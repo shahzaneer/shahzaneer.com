@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contact" description="Contact Shahzaneer Ahmed about cloud, DevOps, security, AI infrastructure or compliance work, full-time roles or freelance projects.">
+  <PageHead
+    eyebrow="Contact"
+    title="Let's build something solid"
+    lede="Whether it is a role, a project or a question about your platform, I read and reply to every message."
+  />
+  <section class="wrap">
+    <ul class="grid grid-3 ways">
+      <li>
+        <a class="card way" href={`mailto:${site.email}`}>
+          <span class="label">Email</span>
+          <strong>{site.email}</strong>
+          <span class="muted">Best for roles and project briefs.</span>
+        </a>
+      </li>
+      <li>
+        <a class="card way" href={site.whatsapp} rel="noopener" target="_blank">
+          <span class="label">WhatsApp</span>
+          <strong>Start a chat</strong>
+          <span class="muted">Quickest for a short question.</span>
+        </a>
+      </li>
+      <li>
+        <a class="card way" href={site.links.linkedin} rel="noopener me" target="_blank">
+          <span class="label">LinkedIn</span>
+          <strong>linkedin.com/in/shahzaneer</strong>
+          <span class="muted">See my network and recommendations.</span>
+        </a>
+      </li>
+    </ul>
+    <p class="note muted">{site.availability} Based in {site.location}, {site.timezone}.</p>
+  </section>
+</Base>
+
+<style>
+  .ways {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .way {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), border-color 0.25s;
+  }
+  .way:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .label {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .way strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+  .note {
+    margin-top: 1.5rem;
+  }
+</style>

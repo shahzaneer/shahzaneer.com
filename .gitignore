@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+# private research notes, never published
+src/content/_sources/

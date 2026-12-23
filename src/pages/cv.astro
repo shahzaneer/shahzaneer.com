@@ -1,0 +1,284 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site, stats, certifications, courses, skills, studying } from '../data/site';
+import { fmtRange, fmtMonth, monthKey } from '../scripts/dates';
+
+const latest = (roles: { end: string }[]) => Math.max(...roles.map((r) => monthKey(r.end)));
+const experience = (await getCollection('experience', (e) => !e.data.draft)).sort((a, b) => latest(b.data.roles) - latest(a.data.roles));
+const jobs = experience.filter((e) => e.data.kind !== 'teaching');
+const teaching = experience.filter((e) => e.data.kind === 'teaching');
+const education = (await getCollection('education')).sort((a, b) => monthKey(b.data.start) - monthKey(a.data.start));
+const community = (await getCollection('community')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || monthKey(b.data.start) - monthKey(a.data.start));
+---
+
+<Base title="CV" description="The full CV of Shahzaneer Ahmed, cloud, DevOps and security architect: experience at Alethia AI and i2c, certifications (CKA, AWS SAA, Terraform), education and community work.">
+  <div class="wrap cv">
+    <header class="cv-head">
+      <div>
+        <h1>{site.name}</h1>
+        <p class="role">{site.role}</p>
+        <p class="contact">
+          {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.links.linkedin}>linkedin.com/in/shahzaneer</a> · <a href={site.links.github}>github.com/shahzaneer</a> · <a href={site.url}>shahzaneer.com</a>
+        </p>
+      </div>
+      <div class="actions no-print">
+        <a class="btn btn-primary" href={site.resumePdf} download>Download one-page resume (PDF)</a>
+        <button class="btn btn-ghost" type="button" data-print>Print or save this full CV</button>
+      </div>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p>{site.shortBio} I build platforms that are boring to operate and easy for teams to ship on: multi-cluster Kubernetes and OpenShift, GitOps, security built into the delivery path, and observability and disaster recovery that hold up under pressure.</p>
+      <ul class="stats">{stats.map((s) => <li><strong>{s.value}</strong> {s.label}</li>)}</ul>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      {jobs.map((e) => (
+        <article class="job">
+          <div class="job-head">
+            <h3>{e.data.company}</h3>
+            <p class="muted">{[e.data.employment, e.data.location].filter(Boolean).join(' · ')}</p>
+          </div>
+          {e.data.companyNote && <p class="note">{e.data.companyNote}</p>}
+          <ul class="roles">
+            {e.data.roles.map((r) => (
+              <li><strong>{r.title}</strong> <span class="muted">{fmtRange(r.start, r.end)}{r.note ? ` · ${r.note}` : ''}</span></li>
+            ))}
+          </ul>
+          <ul class="bullets">{e.data.highlights.map((h) => <li>{h}</li>)}</ul>
+          {e.data.stack.length > 0 && <p class="stack"><span class="muted">Stack:</span> {e.data.stack.join(', ')}</p>}
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Teaching</h2>
+      {teaching.map((e) => (
+        <article class="job">
+          <div class="job-head">
+            <h3>{e.data.roles[0].title}, {e.data.company}</h3>
+            <p class="muted">{fmtRange(e.data.roles[0].start, e.data.roles[0].end)}</p>
+          </div>
+          <ul class="bullets">{e.data.highlights.map((h) => <li>{h}</li>)}</ul>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {Object.entries(skills).map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v.join(' · ')}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Certifications</h2>
+      <ul class="plain">
+        {certifications.map((c) => <li><strong>{c.name}</strong>, {c.issuer} <span class="muted">({fmtMonth(c.date)})</span></li>)}
+        {studying.map((s) => <li><strong>{s}</strong> <span class="muted">(in progress)</span></li>)}
+      </ul>
+      <h3 class="minor">Courses</h3>
+      <ul class="plain small">{courses.map((c) => <li>{c.name}, {c.provider} <span class="muted">({fmtMonth(c.date)})</span></li>)}</ul>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <ul class="plain">
+        {education.map((e) => (
+          <li><strong>{e.data.credential}</strong>, {e.data.school}{e.data.city ? `, ${e.data.city}` : ''} <span class="muted">({fmtRange(e.data.start, e.data.end)}{e.data.grade ? `, ${e.data.grade}` : ''})</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Leadership &amp; community</h2>
+      <ul class="plain">
+        {community.map((c) => (
+          <li><strong>{c.data.role}</strong>, {c.data.org} <span class="muted">({fmtRange(c.data.start, c.data.end)})</span>{c.data.featured && <><br />{c.data.summary}</>}</li>
+        ))}
+      </ul>
+      <p class="small">B-International Award, Erasmus+ and COMSATS University Islamabad (Nov 2024).</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .cv {
+    max-width: 56rem;
+    padding-top: clamp(2rem, 6vw, 4rem);
+  }
+  .cv-head {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .cv-head h1 {
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    margin-bottom: 0;
+  }
+  .role {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.3rem;
+    margin: 0.2rem 0 0.6rem;
+  }
+  .contact {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  section {
+    padding-top: 1.75rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .stats {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .stats strong {
+    color: var(--ink);
+  }
+  .job {
+    margin-bottom: 1.6rem;
+    break-inside: avoid-page;
+  }
+  .job-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+  }
+  .job-head h3 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+  .job-head p {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+  .note {
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    margin: 0.1rem 0 0.4rem;
+  }
+  .roles {
+    list-style: none;
+    padding: 0;
+    margin: 0.3rem 0 0.5rem;
+  }
+  .roles li {
+    font-size: 0.97rem;
+  }
+  .bullets {
+    padding-left: 1.2rem;
+    margin: 0.3rem 0;
+  }
+  .bullets li {
+    margin-bottom: 0.3rem;
+  }
+  .stack {
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .skills {
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .skills div {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .skills dt {
+    font-weight: 700;
+  }
+  .skills dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 700px) {
+    .skills div {
+      grid-template-columns: 11rem 1fr;
+      gap: 1rem;
+    }
+    .cv-head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .actions {
+      flex-direction: column;
+    }
+  }
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .minor {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    margin: 1.2rem 0 0.5rem;
+  }
+  .small {
+    font-size: 0.92rem;
+  }
+
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.skip-link),
+    .no-print {
+      display: none !important;
+    }
+    :global(body) {
+      background: #fff !important;
+      color: #111 !important;
+      font-size: 10.5pt;
+    }
+    .cv {
+      max-width: none;
+      padding: 0;
+    }
+    h2 {
+      color: #8a2d1c;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>

@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { mediumPosts, leetcode } from '../scripts/feeds';
+import { site } from '../data/site';
+
+const { posts, live } = await mediumPosts();
+const lc = await leetcode();
+---
+
+<Base title="Writing" description="Articles by Shahzaneer Ahmed on system design, software architecture and engineering principles.">
+  <PageHead
+    eyebrow="Writing"
+    title="Notes on building systems"
+    lede="I write to understand things properly: design principles, trade-offs and the ideas behind scalable architecture."
+  />
+
+  <section class="wrap">
+    <ol class="posts">
+      {posts.map((p) => (
+        <li>
+          <a href={p.link} rel="noopener" target="_blank">
+            <span class="year">{p.year}</span>
+            <span class="title">{p.title}</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="muted small">
+      {live ? 'Updated from Medium on every deploy.' : 'A selection of my articles.'} Read everything on <a href={site.links.medium} rel="noopener" target="_blank">Medium</a>.
+    </p>
+  </section>
+
+  <section class="wrap side grid grid-2">
+    <div class="card">
+      <p class="eyebrow">Problem solving</p>
+      <h2>{lc.solved} problems solved on LeetCode</h2>
+      <p class="muted">{lc.easy} easy · {lc.medium} medium · {lc.hard} hard. As of {lc.asOf}.</p>
+      <a href={site.links.leetcode} rel="noopener" target="_blank">See my LeetCode profile ↗</a>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Open notes</p>
+      <h2>Guides on GitHub</h2>
+      <p class="muted">System design, troubleshooting for on-call engineers, and the notes behind my certifications.</p>
+      <a href={site.links.github} rel="noopener" target="_blank">Browse my GitHub ↗</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .posts a {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.1rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.2s, padding 0.2s;
+  }
+  .posts a:hover {
+    background: var(--bg-sunk);
+    padding-inline: 0.75rem;
+  }
+  .year {
+    color: var(--ink-faint);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.4vw, 1.3rem);
+    line-height: 1.3;
+  }
+  .arrow {
+    color: var(--accent);
+  }
+  .small {
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  .side {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .side h2 {
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+  }
+</style>

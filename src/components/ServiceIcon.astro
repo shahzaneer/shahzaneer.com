@@ -1,0 +1,25 @@
+---
+/** Small line icons for service areas, drawn to match the site, not from an icon set. */
+interface Props {
+  name: 'cloud' | 'k8s' | 'shield' | 'ai' | 'llm' | 'compliance' | 'cost';
+}
+const { name } = Astro.props;
+---
+
+<svg class="icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  {name === 'cloud' && <path d="M14 34h21a8 8 0 0 0 0-16 11 11 0 0 0-21-1 8.5 8.5 0 0 0 0 17zM20 40l4-4 4 4M24 36v-8" />}
+  {name === 'k8s' && <g><path d="M24 5l16 8v18l-16 12L8 31V13z" /><circle cx="24" cy="24" r="5" /><path d="M24 11v8M24 29v8M13 17l7 4M28 27l7 4M35 17l-7 4M20 27l-7 4" /></g>}
+  {name === 'shield' && <g><path d="M24 5l15 6v11c0 10-6.5 17.5-15 21C15.5 39.5 9 32 9 22V11z" /><path d="M17 24l5 5 9-10" /></g>}
+  {name === 'ai' && <g><rect x="13" y="13" width="22" height="22" rx="4" /><path d="M19 5v8M29 5v8M19 35v8M29 35v8M5 19h8M5 29h8M35 19h8M35 29h8" /><path d="M20 28l4-9 4 9M21.5 25h5" /></g>}
+  {name === 'llm' && <g><path d="M8 10h32v20H22l-8 7v-7H8z" /><path d="M24 15l7 3v4c0 3.5-3 6-7 7-4-1-7-3.5-7-7v-4z" /></g>}
+  {name === 'compliance' && <g><path d="M14 6h15l7 7v29H14z" /><path d="M29 6v7h7M19 22h12M19 28h12M19 34h7" /></g>}
+  {name === 'cost' && <g><circle cx="24" cy="24" r="17" /><path d="M29 17.5c-1.2-1.6-3.1-2.5-5.3-2.5-3 0-5.2 1.6-5.2 4 0 5.8 11 3 11 9 0 2.4-2.4 4-5.5 4-2.4 0-4.5-1-5.6-2.8M24 12v3M24 33v3" /></g>}
+</svg>
+
+<style>
+  .icon {
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+  }
+</style>
