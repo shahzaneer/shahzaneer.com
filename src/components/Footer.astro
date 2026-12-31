@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site';
 import SocialLinks from './SocialLinks.astro';
-const year = new Date().getFullYear();
+const year = Math.max(2027, new Date().getFullYear());
 const sections = [
   { href: '/services', label: 'Services' },
   { href: '/experience', label: 'Experience' },
